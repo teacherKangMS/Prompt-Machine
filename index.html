@@ -3,155 +3,233 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07070d">
 <title>PROMPT//MACHINE · 관제실</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2307070d'/%3E%3Cpath d='M14 46 L30 18 L34 18 L50 46' stroke='%2300f0ff' stroke-width='5' fill='none'/%3E%3Ccircle cx='32' cy='38' r='5' fill='%23ff2a6d'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#07070d; --panel:#0d0d18; --panel2:#121224; --line:#23234a;
-  --cyan:#00f0ff; --mag:#ff2a6d; --yel:#f9f002; --grn:#39ff88; --dim:#7a7aa8; --txt:#e6e6ff;
-  --mono:'Share Tech Mono','Noto Sans KR',monospace; --disp:'Orbitron','Noto Sans KR',sans-serif; --kr:'Noto Sans KR',sans-serif;
+  --bg:#07070d;--panel:#0d0d18;--panel2:#121224;--line:#23234a;--line2:#33336a;
+  --cyan:#00f0ff;--mag:#ff2a6d;--yel:#f9f002;--grn:#39ff88;--dim:#7a7aa8;--txt:#e6e6ff;
+  --mono:'Share Tech Mono','Noto Sans KR',monospace;--disp:'Orbitron','Noto Sans KR',sans-serif;--kr:'Noto Sans KR',sans-serif;
+  --cut:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);
+  --cut-s:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg);color:var(--txt);font-family:var(--kr);min-height:100%}
 body{
   background-image:
-    linear-gradient(rgba(0,240,255,.04) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(0,240,255,.04) 1px,transparent 1px),
-    radial-gradient(ellipse at 20% -10%,rgba(255,42,109,.18),transparent 55%),
-    radial-gradient(ellipse at 100% 0%,rgba(0,240,255,.14),transparent 50%);
-  background-size:40px 40px,40px 40px,100% 100%,100% 100%;
+    linear-gradient(rgba(0,240,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.04) 1px,transparent 1px),
+    radial-gradient(ellipse at 15% -10%,rgba(255,42,109,.2),transparent 55%),radial-gradient(ellipse at 100% 0%,rgba(0,240,255,.15),transparent 50%),
+    radial-gradient(ellipse at 50% 120%,rgba(249,240,2,.06),transparent 60%);
+  background-size:40px 40px,40px 40px,100% 100%,100% 100%,100% 100%;background-attachment:fixed;
 }
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
-  background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);}
-.wrap{max-width:1320px;margin:0 auto;padding:22px 20px 60px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;background:repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px)}
+::selection{background:var(--mag);color:#000}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:#05050a}::-webkit-scrollbar-thumb{background:var(--line2)}
+button{font:inherit}
+.wrap{max-width:1360px;margin:0 auto;padding:22px 20px 90px}
+/* boot */
+.boot{position:fixed;inset:0;z-index:100;background:#030306;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .5s}
+.boot.out{opacity:0;pointer-events:none}
+.boot pre{font-family:var(--mono);color:var(--cyan);font-size:14px;line-height:1.9;text-shadow:0 0 8px rgba(0,240,255,.6);min-width:min(520px,90vw)}
+.boot pre .ok{color:var(--grn)}.boot pre .mg{color:var(--mag)}
+.boot .skip{position:absolute;bottom:24px;font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.2em}
 /* header */
-header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
-.logo{font-family:var(--disp);font-weight:900;font-size:clamp(22px,3.2vw,34px);letter-spacing:.08em;position:relative;color:#fff}
-.logo b{color:var(--cyan);text-shadow:0 0 12px var(--cyan)}
-.logo i{font-style:normal;color:var(--mag);text-shadow:0 0 12px var(--mag)}
-.logo::before,.logo::after{content:attr(data-t);position:absolute;inset:0;opacity:.6;clip-path:inset(0 0 0 0)}
-.logo::before{color:var(--mag);transform:translate(2px,0);animation:gl1 3.5s infinite steps(1)}
-.logo::after{color:var(--cyan);transform:translate(-2px,0);animation:gl2 3.5s infinite steps(1)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.logo{font-family:var(--disp);font-weight:900;font-size:clamp(22px,3.2vw,36px);letter-spacing:.08em;position:relative;color:#fff;display:inline-block}
+.logo b{color:var(--cyan);text-shadow:0 0 12px var(--cyan)}.logo i{font-style:normal;color:var(--mag);text-shadow:0 0 12px var(--mag)}
+.logo::before,.logo::after{content:attr(data-t);position:absolute;inset:0;opacity:.6}
+.logo::before{color:var(--mag);transform:translate(2px,0);animation:gl1 4s infinite steps(1)}
+.logo::after{color:var(--cyan);transform:translate(-2px,0);animation:gl2 4s infinite steps(1)}
 @keyframes gl1{0%,92%,100%{clip-path:inset(0 0 100% 0)}93%{clip-path:inset(20% 0 55% 0)}96%{clip-path:inset(65% 0 10% 0)}}
 @keyframes gl2{0%,90%,100%{clip-path:inset(0 0 100% 0)}91%{clip-path:inset(50% 0 30% 0)}95%{clip-path:inset(5% 0 80% 0)}}
-.sub{font-family:var(--mono);color:var(--dim);font-size:13px;margin-top:4px;letter-spacing:.1em}
-.hud{display:flex;gap:10px;align-items:center;font-family:var(--mono);font-size:13px;flex-wrap:wrap}
-.chip{border:1px solid var(--line);padding:7px 12px;background:rgba(13,13,24,.8);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
-.chip .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:middle}
-.btn-ghost{cursor:pointer;color:var(--cyan);background:transparent;border:1px solid var(--cyan);font-family:var(--mono);font-size:13px;padding:7px 12px;letter-spacing:.08em}
-.btn-ghost:hover{background:rgba(0,240,255,.12);box-shadow:0 0 14px rgba(0,240,255,.4)}
-.demo{display:none;margin-bottom:16px;border:1px dashed var(--yel);color:var(--yel);padding:10px 14px;font-family:var(--mono);font-size:13px}
-.demo.on{display:block}
-/* grid */
+.sub{font-family:var(--mono);color:var(--dim);font-size:12px;margin-top:4px;letter-spacing:.12em}
+.hud{display:flex;gap:8px;align-items:center;font-family:var(--mono);font-size:13px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);padding:7px 12px;background:rgba(13,13,24,.85);clip-path:var(--cut-s);white-space:nowrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:middle}
+.btn{cursor:pointer;color:var(--cyan);background:transparent;border:1px solid var(--cyan);font-family:var(--mono);font-size:13px;padding:7px 12px;letter-spacing:.06em;transition:.15s;clip-path:var(--cut-s)}
+.btn:hover{background:rgba(0,240,255,.12);box-shadow:0 0 14px rgba(0,240,255,.4)}
+.btn.solid{background:var(--cyan);color:#000}.btn.solid:hover{background:#fff}
+.btn.mag{color:var(--mag);border-color:var(--mag)}.btn.mag:hover{background:rgba(255,42,109,.12)}
+.btn.yel{color:var(--yel);border-color:var(--yel)}.btn.yel:hover{background:rgba(249,240,2,.1)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.demo{display:none;margin-bottom:16px;border:1px dashed var(--yel);color:var(--yel);padding:10px 14px;font-family:var(--mono);font-size:13px;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.demo.on{display:flex}
+/* layout */
 .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
-.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);position:relative;padding:18px;
-  clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);position:relative;padding:18px;clip-path:var(--cut);min-width:0}
 .panel::before{content:"";position:absolute;top:0;left:14px;width:60px;height:2px;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
-.panel.mag::before{background:var(--mag);box-shadow:0 0 10px var(--mag)}
-.panel.yel::before{background:var(--yel);box-shadow:0 0 10px var(--yel)}
-.ptitle{font-family:var(--disp);font-size:12px;letter-spacing:.22em;color:var(--dim);margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
-.ptitle span.kr{font-family:var(--kr);letter-spacing:.02em;color:var(--txt);font-size:13px;font-weight:500}
-.c-core{grid-column:span 5}.c-ctrl{grid-column:span 7}.c-fields{grid-column:span 8}.c-side{grid-column:span 4}
-.c-log{grid-column:span 7}.c-recent{grid-column:span 5}
-@media(max-width:1000px){.c-core,.c-ctrl,.c-fields,.c-side,.c-log,.c-recent{grid-column:span 12}}
+.panel.mag::before{background:var(--mag);box-shadow:0 0 10px var(--mag)}.panel.yel::before{background:var(--yel);box-shadow:0 0 10px var(--yel)}
+.ptitle{font-family:var(--disp);font-size:12px;letter-spacing:.22em;color:var(--dim);margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ptitle .kr{font-family:var(--kr);letter-spacing:.02em;color:var(--txt);font-size:13px;font-weight:500}
+.c-core{grid-column:span 5}.c-ctrl{grid-column:span 7}.c-fields{grid-column:span 8}.c-queue{grid-column:span 4}.c-arch{grid-column:span 7}.c-log{grid-column:span 5}
+@media(max-width:1060px){.c-core,.c-ctrl,.c-fields,.c-queue,.c-arch,.c-log{grid-column:span 12}}
+.empty{color:var(--dim);font-family:var(--mono);font-size:12px;padding:8px 0}
+.hint{color:var(--dim);font-size:12px;margin-top:10px;line-height:1.6}
+.hint b{color:var(--cyan);font-weight:400;font-family:var(--mono)}
+a{color:var(--cyan)}
 /* core */
-.core{display:flex;gap:22px;align-items:center}
-.ring{width:170px;height:170px;flex:none;position:relative}
+.core{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.ring{width:176px;height:176px;flex:none;position:relative}
 .ring svg{width:100%;height:100%;overflow:visible}
-.ring .spin{transform-origin:85px 85px;animation:spin 6s linear infinite}
-.ring .spin2{transform-origin:85px 85px;animation:spin 10s linear infinite reverse}
+.ring .spin{transform-origin:88px 88px;animation:spin 6s linear infinite}
+.ring .spin2{transform-origin:88px 88px;animation:spin 11s linear infinite reverse}
+.ring.run .spin{animation-duration:1.6s}.ring.run .spin2{animation-duration:3s}
 .ring.off .spin,.ring.off .spin2{animation-play-state:paused}
 @keyframes spin{to{transform:rotate(360deg)}}
 .ring .lbl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.ring .st{font-family:var(--disp);font-weight:900;font-size:18px;letter-spacing:.1em}
-.ring .st2{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:4px}
-.kv{font-family:var(--mono);font-size:13px;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;min-width:0}
+.ring .st{font-family:var(--disp);font-weight:900;font-size:19px;letter-spacing:.1em}
+.ring .st2{font-family:var(--kr);font-size:11px;color:var(--dim);margin-top:4px}
+.ring.run .pulse{animation:pulse 1.6s ease-out infinite}
+@keyframes pulse{0%{r:54;opacity:.6}100%{r:86;opacity:0}}
+.kv{font-family:var(--mono);font-size:13px;display:grid;grid-template-columns:auto 1fr;gap:9px 14px;min-width:0;flex:1}
 .kv dt{color:var(--dim)}.kv dd{color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kv dd small{color:var(--dim);margin-left:6px}
 .task{color:var(--yel)!important;text-shadow:0 0 8px rgba(249,240,2,.5)}
-.blink{animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:.2}}
+.blink{animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:.25}}
+.stale{margin-top:14px;display:none;border:1px solid var(--mag);padding:10px 12px;font-size:12px;color:var(--mag);align-items:center;justify-content:space-between;gap:10px}
+.stale.on{display:flex}
 /* control */
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
-.mode{cursor:pointer;border:1px solid var(--line);background:#0a0a14;color:var(--dim);padding:18px 14px;text-align:left;font-family:var(--disp);letter-spacing:.14em;font-size:16px;font-weight:700;position:relative;transition:.2s;
-  clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
-.mode small{display:block;font-family:var(--kr);letter-spacing:0;font-weight:400;font-size:12px;margin-top:6px;color:var(--dim)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.mode{cursor:pointer;border:1px solid var(--line);background:#0a0a14;color:var(--dim);padding:16px 14px;text-align:left;font-family:var(--disp);letter-spacing:.14em;font-size:17px;font-weight:700;position:relative;transition:.2s;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.mode small{display:block;font-family:var(--kr);letter-spacing:0;font-weight:400;font-size:12px;margin-top:6px;color:var(--dim);line-height:1.5}
+.mode kbd{position:absolute;top:12px;right:12px;font-family:var(--mono);font-size:10px;color:var(--dim);border:1px solid var(--line);padding:1px 5px;letter-spacing:0}
 .mode:hover{border-color:var(--dim)}
 .mode.auto.act{color:var(--grn);border-color:var(--grn);box-shadow:inset 0 0 30px rgba(57,255,136,.15),0 0 18px rgba(57,255,136,.25);text-shadow:0 0 10px var(--grn)}
 .mode.stop.act{color:var(--mag);border-color:var(--mag);box-shadow:inset 0 0 30px rgba(255,42,109,.15),0 0 18px rgba(255,42,109,.25);text-shadow:0 0 10px var(--mag)}
-.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-family:var(--mono);font-size:13px;color:var(--dim)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-family:var(--mono);font-size:13px;color:var(--dim)}
 .seg{display:inline-flex;border:1px solid var(--line)}
-.seg button{cursor:pointer;background:transparent;border:0;color:var(--dim);font-family:var(--mono);font-size:14px;padding:6px 12px}
+.seg button{cursor:pointer;background:transparent;border:0;color:var(--dim);font-family:var(--mono);font-size:14px;padding:6px 13px}
+.seg button:hover{color:var(--txt)}
 .seg button.act{background:var(--cyan);color:#000;box-shadow:0 0 12px var(--cyan)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
-.stat{border:1px solid var(--line);padding:12px;background:#0a0a14}
-.stat .n{font-family:var(--disp);font-size:28px;font-weight:700;color:var(--cyan);text-shadow:0 0 10px rgba(0,240,255,.6)}
-.stat .l{font-family:var(--kr);font-size:12px;color:var(--dim);margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.stat{border:1px solid var(--line);padding:12px;background:#0a0a14;position:relative;overflow:hidden}
+.stat .n{font-family:var(--disp);font-size:30px;font-weight:700;color:var(--cyan);text-shadow:0 0 10px rgba(0,240,255,.6)}
+.stat .l{font-size:12px;color:var(--dim);margin-top:2px}
+.chart{margin-top:14px;border:1px solid var(--line);background:#0a0a14;padding:12px 12px 8px}
+.chart .ct{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--dim);margin-bottom:8px;letter-spacing:.1em}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:92px;align-items:end}
+.bcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.bcol .v{font-family:var(--mono);font-size:11px;color:var(--txt)}
+.bcol .b{width:100%;max-width:34px;min-height:2px;background:linear-gradient(0deg,rgba(255,42,109,.5),rgba(0,240,255,.8));box-shadow:0 0 10px rgba(0,240,255,.25);transition:height .6s cubic-bezier(.2,.8,.2,1)}
+.bcol.today .b{background:linear-gradient(0deg,var(--mag),var(--yel));box-shadow:0 0 14px rgba(249,240,2,.45)}
+.bcol .d{font-family:var(--mono);font-size:10px;color:var(--dim)}.bcol.today .d{color:var(--yel)}
 /* fields */
-.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-.fc{border:1px solid var(--line);background:#0a0a14;padding:14px;position:relative;transition:.2s}
-.fc:hover{border-color:var(--cyan);box-shadow:0 0 16px rgba(0,240,255,.15)}
-.fc.off{opacity:.45}
-.fc.working{border-color:var(--yel);box-shadow:0 0 18px rgba(249,240,2,.25)}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:12px}
+.fc{border:1px solid var(--line);background:#0a0a14;padding:14px;position:relative;transition:.2s;display:flex;flex-direction:column}
+.fc:hover{border-color:var(--cyan);box-shadow:0 0 16px rgba(0,240,255,.15);transform:translateY(-2px)}
+.fc.off{opacity:.45}.fc.working{border-color:var(--yel);box-shadow:0 0 22px rgba(249,240,2,.3)}
 .fc .id{font-family:var(--mono);font-size:11px;color:var(--mag)}
 .fc .nm{font-size:16px;font-weight:700;margin:4px 0 6px}
-.fc .tp{font-size:12px;color:var(--dim);min-height:34px;line-height:1.45}
-.fc .meta{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--dim);margin:10px 0}
+.fc .tp{display:flex;flex-wrap:wrap;gap:4px;min-height:44px;align-content:flex-start}
+.tag{font-size:11px;color:var(--dim);border:1px solid var(--line);padding:1px 6px}
+.tag.used{color:var(--cyan);border-color:rgba(0,240,255,.4)}
+.fc .meta{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--dim);margin:10px 0 8px}
 .fc .meta b{color:var(--cyan);font-weight:400}
-.bar{height:3px;background:#1b1b33;margin-bottom:12px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--mag),var(--cyan))}
-.fbtns{display:flex;gap:8px}
-.gen{flex:1;cursor:pointer;background:transparent;border:1px solid var(--cyan);color:var(--cyan);font-family:var(--kr);font-weight:700;font-size:13px;padding:8px}
+.bar{height:3px;background:#1b1b33;margin-bottom:12px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--mag),var(--cyan));transition:width .6s}
+.fbtns{display:flex;gap:8px;margin-top:auto}
+.gen{flex:1;cursor:pointer;background:transparent;border:1px solid var(--cyan);color:var(--cyan);font-weight:700;font-size:13px;padding:8px;transition:.15s}
 .gen:hover{background:var(--cyan);color:#000;box-shadow:0 0 14px var(--cyan)}
-.tog{cursor:pointer;width:62px;border:1px solid var(--line);background:transparent;color:var(--dim);font-family:var(--mono);font-size:12px}
+.gen:active{transform:scale(.97)}
+.tog{cursor:pointer;width:58px;border:1px solid var(--line);background:transparent;color:var(--dim);font-family:var(--mono);font-size:12px}
 .tog.on{border-color:var(--grn);color:var(--grn)}
 .badge{position:absolute;top:10px;right:10px;font-family:var(--mono);font-size:10px;padding:2px 6px;border:1px solid var(--yel);color:var(--yel)}
-/* lists */
-.list{display:flex;flex-direction:column;gap:8px;max-height:330px;overflow:auto}
-.li{border-left:2px solid var(--line);padding:6px 10px;font-size:13px;background:rgba(10,10,20,.6)}
-.li .t{font-family:var(--mono);font-size:11px;color:var(--dim)}
-.li.wait{border-color:var(--yel)}.li.run{border-color:var(--cyan)}.li.done{border-color:var(--grn)}
-.x{cursor:pointer;float:right;background:none;border:0;color:var(--mag);font-family:var(--mono)}
-.term{font-family:var(--mono);font-size:12.5px;line-height:1.7;max-height:330px;overflow:auto;background:#05050a;border:1px solid var(--line);padding:12px}
-.term .ok{color:var(--grn)}.term .er{color:var(--mag)}.term .tm{color:var(--dim)}
-.rt{width:100%;border-collapse:collapse;font-size:13px}
-.rt td{padding:8px 6px;border-bottom:1px solid var(--line)}
-.rt td.id{font-family:var(--mono);font-size:11px;color:var(--dim);white-space:nowrap}
-.sc{font-family:var(--mono);text-align:right}.sc.hi{color:var(--cyan)}.sc.lo{color:var(--mag)}
-.empty{color:var(--dim);font-family:var(--mono);font-size:12px;padding:8px 0}
-a{color:var(--cyan)}
-/* modal & toast */
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+.fc.add{border-style:dashed;align-items:center;justify-content:center;cursor:pointer;min-height:200px;color:var(--dim);font-family:var(--disp);letter-spacing:.18em;font-size:13px;gap:8px}
+.fc.add .plus{font-size:34px;color:var(--cyan);text-shadow:0 0 12px var(--cyan);line-height:1}
+.fc.add small{font-family:var(--kr);letter-spacing:0;font-size:12px}
+/* queue / lists */
+.list{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto}
+.li{border-left:2px solid var(--line);padding:8px 10px;font-size:13px;background:rgba(10,10,20,.6)}
+.li .t{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:2px}
+.li.wait{border-color:var(--yel)}.li.run{border-color:var(--cyan);box-shadow:inset 3px 0 12px rgba(0,240,255,.15)}.li.done{border-color:var(--grn);opacity:.75}
+.x{cursor:pointer;float:right;background:none;border:0;color:var(--mag);font-family:var(--mono);font-size:12px}
+.term{font-family:var(--mono);font-size:12.5px;line-height:1.75;max-height:440px;overflow:auto;background:#05050a;border:1px solid var(--line);padding:12px}
+.term .ok{color:var(--grn)}.term .er{color:var(--mag)}.term .tm{color:var(--dim)}.term .ttl{color:#b9b9e8}
+/* archive */
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.search{flex:1;min-width:180px;position:relative}
+.search input{width:100%;background:#05050a;border:1px solid var(--line);color:var(--txt);padding:9px 10px 9px 30px;font-family:var(--kr);font-size:13px}
+.search input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 12px rgba(0,240,255,.2)}
+.search::before{content:"⌕";position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--dim)}
+select{background:#05050a;border:1px solid var(--line);color:var(--txt);padding:8px;font-family:var(--kr);font-size:13px}
+.pl{display:flex;flex-direction:column;max-height:440px;overflow:auto}
+.pi{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line);cursor:pointer;transition:.15s}
+.pi:hover{background:rgba(0,240,255,.06)}
+.pi .tt{font-size:14px}.pi .mt{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:3px}
+.pi.new{animation:newglow 6s ease-out}
+@keyframes newglow{0%{background:rgba(249,240,2,.25);box-shadow:inset 3px 0 0 var(--yel)}100%{background:transparent}}
+.sc{font-family:var(--disp);font-size:16px;font-weight:700;min-width:34px;text-align:center;padding:2px 6px;border:1px solid var(--line)}
+.sc.hi{color:var(--cyan);border-color:rgba(0,240,255,.5)}.sc.lo{color:var(--mag);border-color:rgba(255,42,109,.5)}
+.stt{font-size:11px;padding:0 5px;border:1px solid var(--line);margin-left:6px}
+.stt.used{color:var(--cyan);border-color:rgba(0,240,255,.4)}.stt.drop{color:var(--dim);text-decoration:line-through}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;z-index:80;padding:18px;backdrop-filter:blur(3px)}
 .modal.on{display:flex}
-.modal .panel{width:min(520px,100%)}
+.modal>.panel{width:min(560px,100%);max-height:calc(100vh - 36px);overflow:auto;animation:pop .25s cubic-bezier(.2,.8,.2,1)}
+.modal.wide>.panel{width:min(980px,100%)}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
 .modal label{display:block;font-family:var(--mono);font-size:12px;color:var(--dim);margin:12px 0 6px}
-.modal input{width:100%;background:#05050a;border:1px solid var(--line);color:var(--txt);padding:10px;font-family:var(--mono);font-size:13px}
-.modal input:focus{outline:none;border-color:var(--cyan)}
-.mbtns{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(30px);opacity:0;transition:.3s;z-index:70;
-  background:#05050a;border:1px solid var(--cyan);color:var(--cyan);padding:12px 18px;font-family:var(--mono);font-size:13px;box-shadow:0 0 20px rgba(0,240,255,.3)}
-.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-.toast.err{border-color:var(--mag);color:var(--mag)}
-/* agent chat drawer */
-.fab{position:fixed;right:22px;bottom:22px;z-index:55;cursor:pointer;font-family:var(--disp);font-weight:700;letter-spacing:.14em;font-size:13px;
-  color:#000;background:var(--cyan);border:0;padding:14px 18px;box-shadow:0 0 22px rgba(0,240,255,.6);
-  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
-.fab:hover{background:#fff}
-.drawer{position:fixed;right:22px;bottom:80px;width:min(440px,calc(100vw - 44px));height:min(640px,calc(100vh - 120px));z-index:56;
-  display:none;flex-direction:column;background:#05050a;border:1px solid var(--cyan);box-shadow:0 0 30px rgba(0,240,255,.35);
-  clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.modal input[type=text],.modal input[type=password],.modal input[type=number],.modal input:not([type]),.modal textarea{width:100%;background:#05050a;border:1px solid var(--line);color:var(--txt);padding:10px;font-family:var(--mono);font-size:13px}
+.modal textarea{font-family:var(--kr);min-height:70px;resize:vertical}
+.modal input:focus,.modal textarea:focus{outline:none;border-color:var(--cyan)}
+.mbtns{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap}
+.check{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--txt);margin-top:12px;cursor:pointer}
+.testout{font-family:var(--mono);font-size:12px;margin-top:10px;min-height:18px}
+.steps{counter-reset:s;margin:6px 0 4px;display:flex;flex-direction:column;gap:6px}
+.steps div{counter-increment:s;font-size:12.5px;color:var(--dim);padding-left:26px;position:relative;line-height:1.55}
+.steps div::before{content:counter(s);position:absolute;left:0;top:1px;width:18px;height:18px;border:1px solid var(--cyan);color:var(--cyan);font-family:var(--mono);font-size:11px;display:flex;align-items:center;justify-content:center}
+.steps code{font-family:var(--mono);color:var(--yel)}
+/* viewer */
+.vh{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-bottom:12px;flex-wrap:wrap}
+.vh .vid{font-family:var(--mono);font-size:12px;color:var(--mag)}
+.vh h2{font-size:22px;margin:4px 0 6px}
+.vh .vm{font-family:var(--mono);font-size:12px;color:var(--dim)}
+.vsum{font-size:14px;line-height:1.7;color:#cfcff5;border-left:2px solid var(--cyan);padding:6px 12px;margin-bottom:14px;background:rgba(0,240,255,.04)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:0}
+.tab{cursor:pointer;background:transparent;border:1px solid transparent;border-bottom:0;color:var(--dim);padding:8px 12px;font-size:13px}
+.tab:hover{color:var(--txt)}
+.tab.act{color:var(--cyan);border-color:var(--line);background:#05050a;box-shadow:0 -2px 0 var(--cyan) inset}
+.tab.na{opacity:.4}
+.vbody{position:relative;background:#05050a;border:1px solid var(--line);border-top:0}
+.vbody pre{white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:13px;line-height:1.7;padding:16px;max-height:52vh;overflow:auto;color:#dcdcff}
+.vbody pre.kr{font-family:var(--kr);font-size:14px}
+.vact{display:flex;gap:8px;justify-content:space-between;margin-top:12px;flex-wrap:wrap}
+.vact .l,.vact .r{display:flex;gap:8px;flex-wrap:wrap}
+.pill{cursor:pointer;background:transparent;border:1px solid var(--line);color:var(--dim);font-size:12px;padding:6px 10px}
+.pill.act.s0{color:var(--txt);border-color:var(--txt)}.pill.act.s1{color:var(--cyan);border-color:var(--cyan)}.pill.act.s2{color:var(--mag);border-color:var(--mag)}
+/* help */
+.keys{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:13px;margin:6px 0 14px}
+kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);padding:1px 7px;color:var(--cyan);background:#05050a}
+/* toast & notif */
+.toasts{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:95;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:#05050a;border:1px solid var(--cyan);color:var(--cyan);padding:11px 18px;font-family:var(--mono);font-size:13px;box-shadow:0 0 20px rgba(0,240,255,.3);animation:tin .3s ease-out;clip-path:var(--cut-s)}
+.toast.err{border-color:var(--mag);color:var(--mag);box-shadow:0 0 20px rgba(255,42,109,.3)}
+.toast.new{border-color:var(--yel);color:var(--yel);box-shadow:0 0 24px rgba(249,240,2,.35)}
+@keyframes tin{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+/* chat drawer */
+.fab{position:fixed;right:22px;bottom:22px;z-index:70;cursor:pointer;font-family:var(--disp);font-weight:700;letter-spacing:.14em;font-size:13px;color:#000;background:var(--cyan);border:0;padding:14px 18px;box-shadow:0 0 22px rgba(0,240,255,.6);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);transition:.15s}
+.fab:hover{background:#fff;box-shadow:0 0 30px rgba(255,255,255,.6)}
+.drawer{position:fixed;right:22px;bottom:80px;width:min(440px,calc(100vw - 44px));height:min(660px,calc(100vh - 120px));z-index:71;display:none;flex-direction:column;background:#05050a;border:1px solid var(--cyan);box-shadow:0 0 30px rgba(0,240,255,.35);clip-path:var(--cut);animation:pop .25s}
 .drawer.on{display:flex}
 .dhead{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-family:var(--disp);font-size:12px;letter-spacing:.2em;color:var(--cyan)}
 .dhead button{background:none;border:0;color:var(--mag);cursor:pointer;font-family:var(--mono);font-size:14px}
-.cmds{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}
-.cmd{cursor:pointer;background:transparent;border:1px solid var(--line);color:var(--txt);font-family:var(--kr);font-size:12px;padding:5px 8px}
+.cmds{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);max-height:96px;overflow:auto}
+.cmd{cursor:pointer;background:transparent;border:1px solid var(--line);color:var(--txt);font-size:12px;padding:5px 8px}
 .cmd:hover{border-color:var(--yel);color:var(--yel)}
 .dbody{flex:1;position:relative;background:#fff}
 .dbody iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.dbody .ph{position:absolute;inset:0;background:#05050a;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);font-size:13px;line-height:1.7}
-.foot{margin-top:24px;font-family:var(--mono);font-size:11px;color:var(--dim);text-align:center;letter-spacing:.1em}
+.dbody .ph{position:absolute;inset:0;background:#05050a;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--dim);font-family:var(--mono);font-size:13px;line-height:1.7}
+.foot{margin-top:26px;font-family:var(--mono);font-size:11px;color:var(--dim);text-align:center;letter-spacing:.12em}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:640px){.modes{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr}.stat .n{font-size:22px}.ring{width:150px;height:150px}}
 </style>
 </head>
 <body>
+<div class="boot" id="boot"><pre id="bootTxt"></pre><div class="skip">CLICK TO SKIP</div></div>
+
 <div class="wrap">
   <header>
     <div>
@@ -161,27 +239,26 @@ a{color:var(--cyan)}
     <div class="hud">
       <div class="chip"><span class="dot" id="linkDot" style="background:var(--dim)"></span><span id="linkTxt">연결 확인 중</span></div>
       <div class="chip" id="clock">--:--:--</div>
-      <button class="btn-ghost" id="refreshBtn">↻ 새로고침</button>
-      <button class="btn-ghost" id="setBtn">⚙ 설정</button>
+      <button class="btn" id="refreshBtn" title="새로고침 (R)">↻</button>
+      <button class="btn" id="helpBtn" title="도움말 (?)">?</button>
+      <button class="btn" id="setBtn">⚙ 설정</button>
     </div>
   </header>
 
-  <div class="demo" id="demo">▲ 데모 모드: 아직 Apps Script 주소가 연결되지 않아 예시 데이터로 보여 주고 있어요. 오른쪽 위 ⚙ 설정에서 연결하세요.</div>
+  <div class="demo" id="demo"><span>▲ 데모 모드: 예시 데이터로 보여 주는 중이에요. 버튼은 눌러 볼 수 있지만 시트에는 반영되지 않아요.</span><button class="btn yel" id="demoSet">연결하기 →</button></div>
 
   <div class="grid">
-    <!-- CORE -->
     <section class="panel c-core">
       <div class="ptitle">SYSTEM CORE <span class="kr">머신 상태</span></div>
       <div class="core">
         <div class="ring" id="ring">
-          <svg viewBox="0 0 170 170">
-            <defs>
-              <linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#ff2a6d"/><stop offset="1" stop-color="#00f0ff"/></linearGradient>
-            </defs>
-            <circle cx="85" cy="85" r="78" fill="none" stroke="#1b1b33" stroke-width="2"/>
-            <g class="spin"><circle cx="85" cy="85" r="78" fill="none" stroke="url(#g1)" stroke-width="3" stroke-dasharray="120 370" stroke-linecap="round"/></g>
-            <g class="spin2"><circle cx="85" cy="85" r="64" fill="none" id="innerRing" stroke="#00f0ff" stroke-width="1.5" stroke-dasharray="6 10" opacity=".7"/></g>
-            <circle cx="85" cy="85" r="52" fill="#07070d" stroke="#23234a"/>
+          <svg viewBox="0 0 176 176">
+            <defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#ff2a6d"/><stop offset="1" stop-color="#00f0ff"/></linearGradient></defs>
+            <circle class="pulse" cx="88" cy="88" r="54" fill="none" stroke="#f9f002" stroke-width="1.5" opacity="0"/>
+            <circle cx="88" cy="88" r="80" fill="none" stroke="#1b1b33" stroke-width="2"/>
+            <g class="spin"><circle cx="88" cy="88" r="80" fill="none" stroke="url(#g1)" stroke-width="3" stroke-dasharray="125 378" stroke-linecap="round"/></g>
+            <g class="spin2"><circle cx="88" cy="88" r="66" fill="none" id="innerRing" stroke="#00f0ff" stroke-width="1.5" stroke-dasharray="6 10" opacity=".75"/></g>
+            <circle cx="88" cy="88" r="54" fill="#07070d" stroke="#23234a"/>
           </svg>
           <div class="lbl"><div class="st" id="stTxt">----</div><div class="st2" id="stSub">----</div></div>
         </div>
@@ -194,116 +271,185 @@ a{color:var(--cyan)}
           <dt>동기화</dt><dd id="kvSync">-</dd>
         </dl>
       </div>
+      <div class="stale" id="stale"><span>20분 넘게 "생성중"에 멈춰 있어요. 에이전트가 중간에 끊겼을 수 있어요.</span><button class="btn mag" id="resetBtn">상태 초기화</button></div>
     </section>
 
-    <!-- CONTROL -->
     <section class="panel mag c-ctrl">
       <div class="ptitle">CONTROL <span class="kr">작동 제어</span></div>
       <div class="modes">
-        <button class="mode stop" id="mStop">■ STOP<small>정지: 자동 생성을 멈춰요. 수동 요청은 계속 처리돼요.</small></button>
-        <button class="mode auto" id="mAuto">▶ AUTO<small>자동: 정해진 시간마다 분야를 돌아가며 계속 생성해요.</small></button>
+        <button class="mode stop" id="mStop"><kbd>S</kbd>■ STOP<small>자동 생성을 멈춰요. 수동 요청은 계속 처리돼요.</small></button>
+        <button class="mode auto" id="mAuto"><kbd>A</kbd>▶ AUTO<small>실행 때마다 분야를 돌아가며 계속 만들어요.</small></button>
       </div>
       <div class="row">
-        <span>자동 1회당 생성 개수</span>
+        <span>자동 1회당</span>
         <div class="seg" id="batchSeg"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div>
-        <span style="margin-left:auto">수동 생성 개수</span>
+        <span style="margin-left:auto">수동 요청</span>
         <div class="seg" id="manSeg"><button data-v="1" class="act">1</button><button data-v="2">2</button><button data-v="3">3</button></div>
       </div>
       <div class="stats">
         <div class="stat"><div class="n" id="sToday">0</div><div class="l">오늘 생성</div></div>
         <div class="stat"><div class="n" id="sTotal">0</div><div class="l">누적 패키지</div></div>
-        <div class="stat"><div class="n" id="sAvg">-</div><div class="l">오늘 평균 품질 (8점 만점)</div></div>
+        <div class="stat"><div class="n" id="sAvg">-</div><div class="l">오늘 평균 품질 /8</div></div>
       </div>
+      <div class="chart"><div class="ct"><span>LAST 7 DAYS</span><span id="wkSum">-</span></div><div class="bars" id="bars"></div></div>
     </section>
 
-    <!-- FIELDS -->
     <section class="panel c-fields">
-      <div class="ptitle">SECTORS <span class="kr">분야 · 버튼을 누르면 그 분야로 수동 생성 요청</span></div>
+      <div class="ptitle">SECTORS <span class="kr">분야</span></div>
       <div class="fields" id="fields"></div>
-      <div class="empty" style="margin-top:10px">⚡ 수동 생성: 대기열에 넣고 다음 실행 때 처리 · 카드 더블클릭: 채팅으로 바로 생성할 문장 복사</div>
+      <div class="hint"><b>⚡ 수동 생성</b> 대기열에 넣고 다음 실행 때 먼저 처리 · <b>ON/OFF</b> 자동 순환 포함 여부 · <b>카드 더블클릭</b> 채팅으로 즉시 생성할 문장 복사 · 파란 태그는 최근에 만든 세부주제</div>
     </section>
 
-    <!-- QUEUE -->
-    <section class="panel yel c-side">
+    <section class="panel yel c-queue">
       <div class="ptitle">QUEUE <span class="kr">수동 요청 대기열</span></div>
       <div class="list" id="queue"></div>
-      <div class="empty" style="margin-top:10px">요청은 머신의 다음 실행 때 가장 먼저 처리돼요.</div>
+      <div class="hint">다음 실행 때 요청부터 처리해요. 바로 받고 싶으면 오른쪽 아래 <b>◉ AGENT</b>에서 요청하세요.</div>
     </section>
 
-    <!-- LOG -->
+    <section class="panel mag c-arch">
+      <div class="ptitle">ARCHIVE <span class="kr">패키지 보관함</span> <a id="sheetLink" href="#" target="_blank" rel="noopener" style="font-family:var(--mono);font-size:11px;letter-spacing:.05em">시트 열기 ↗</a></div>
+      <div class="tools">
+        <div class="search"><input id="q" placeholder="제목·세부주제·ID 검색  ( / )" autocomplete="off"></div>
+        <select id="fFilter"><option value="">모든 분야</option></select>
+      </div>
+      <div class="pl" id="plist"></div>
+    </section>
+
     <section class="panel c-log">
       <div class="ptitle">RUN LOG <span class="kr">실행 기록</span></div>
       <div class="term" id="log"></div>
     </section>
-
-    <!-- RECENT -->
-    <section class="panel mag c-recent">
-      <div class="ptitle">OUTPUT <span class="kr">최근 패키지</span> <a id="sheetLink" href="#" target="_blank" rel="noopener" style="font-family:var(--mono);font-size:11px;letter-spacing:.05em">시트 열기 ↗</a></div>
-      <table class="rt" id="recent"></table>
-    </section>
   </div>
-  <div class="foot">PROMPT//MACHINE · COPILOT STUDIO × GOOGLE SHEETS × CLAUDE</div>
+  <div class="foot">PROMPT//MACHINE v2 · COPILOT STUDIO × GOOGLE SHEETS × CLAUDE</div>
 </div>
 
 <!-- settings -->
-<div class="modal" id="modal">
-  <div class="panel">
-    <div class="ptitle">SETTINGS <span class="kr">연결 설정</span></div>
-    <label>Apps Script 웹 앱 주소 (…/exec 로 끝나는 주소)</label>
-    <input id="inUrl" placeholder="https://script.google.com/macros/s/……/exec">
-    <label>관리 암호 (Apps Script에서 정한 암호)</label>
-    <input id="inPass" type="password" placeholder="••••">
-    <label>Copilot Studio 채팅 주소 (채널 → 웹 앱의 포함 코드를 통째로 붙여도 돼요)</label>
-    <input id="inChat" placeholder="https://copilotstudio.microsoft.com/environments/…/webchat?__version__=2">
-    <label>새로고침 간격 (초)</label>
-    <input id="inPoll" type="number" min="5" value="15">
-    <div class="mbtns">
-      <button class="btn-ghost" id="mClear" style="border-color:var(--mag);color:var(--mag)">연결 지우기</button>
-      <button class="btn-ghost" id="mClose">닫기</button>
-      <button class="btn-ghost" id="mSave" style="background:var(--cyan);color:#000">저장</button>
+<div class="modal" id="mSet"><div class="panel">
+  <div class="ptitle">SETTINGS <span class="kr">연결 설정</span></div>
+  <div class="steps">
+    <div>시트의 Apps Script에 <code>Code.gs</code>를 붙이고 <code>setupMachine</code> 실행</div>
+    <div>배포 → 새 배포 → 웹 앱(실행: 나, 액세스: 모든 사용자) → <code>/exec</code> 주소 복사</div>
+    <div>아래에 주소와 관리 암호를 넣고 <b style="color:var(--cyan)">연결 테스트</b></div>
+  </div>
+  <label>Apps Script 웹 앱 주소</label>
+  <input id="inUrl" placeholder="https://script.google.com/macros/s/……/exec">
+  <label>관리 암호</label>
+  <input id="inPass" type="password" placeholder="Code.gs의 PASSCODE">
+  <label>Copilot Studio 채팅 주소 (채널 → 웹 앱의 포함 코드를 통째로 붙여도 돼요)</label>
+  <input id="inChat" placeholder="https://copilotstudio.microsoft.com/environments/…/webchat?__version__=2">
+  <label>새로고침 간격 (초)</label>
+  <input id="inPoll" type="number" min="5" value="15">
+  <label class="check"><input type="checkbox" id="inNotif"> 새 패키지가 생기면 브라우저 알림 받기</label>
+  <div class="testout" id="testOut"></div>
+  <div class="mbtns">
+    <button class="btn mag" id="setClear">연결 지우기</button>
+    <button class="btn yel" id="setTest">연결 테스트</button>
+    <button class="btn" data-close>닫기</button>
+    <button class="btn solid" id="setSave">저장</button>
+  </div>
+  <div class="hint">주소·암호는 이 브라우저에만 저장되고 GitHub에는 올라가지 않아요.</div>
+</div></div>
+
+<!-- add field -->
+<div class="modal" id="mAdd"><div class="panel">
+  <div class="ptitle">NEW SECTOR <span class="kr">분야 추가</span></div>
+  <label>분야 이름</label><input id="afName" placeholder="예: 학생 상담">
+  <label>세부주제 (쉼표나 줄바꿈으로 구분)</label><textarea id="afTopics" placeholder="진로 상담, 교우관계, 학습 코칭"></textarea>
+  <label>대상</label><input id="afTarget" placeholder="예: 중등 교사" value="중등 교사">
+  <div class="mbtns"><button class="btn" data-close>취소</button><button class="btn solid" id="afSave">추가</button></div>
+  <div class="hint">추가하면 바로 자동 순환에 포함돼요(활성 Y).</div>
+</div></div>
+
+<!-- viewer -->
+<div class="modal wide" id="mView"><div class="panel">
+  <div class="vh">
+    <div><div class="vid" id="vId">-</div><h2 id="vTitle">-</h2><div class="vm" id="vMeta">-</div></div>
+    <div style="display:flex;gap:10px;align-items:center"><div class="sc" id="vScore">-</div><button class="btn" data-close>✕</button></div>
+  </div>
+  <div class="vsum" id="vSum">-</div>
+  <div class="tabs" id="vTabs"></div>
+  <div class="vbody"><pre id="vPre"></pre></div>
+  <div class="vact">
+    <div class="l" id="vState"></div>
+    <div class="r">
+      <button class="btn" id="vCopy">이 탭 복사</button>
+      <button class="btn yel" id="vSkill">SKILL.md 받기</button>
+      <button class="btn solid" id="vAll">전체 .md 받기</button>
     </div>
   </div>
-</div>
-<div class="toast" id="toast"></div>
+</div></div>
 
-<!-- agent chat -->
-<button class="fab" id="fab">◉ AGENT</button>
+<!-- help -->
+<div class="modal" id="mHelp"><div class="panel">
+  <div class="ptitle">MANUAL <span class="kr">사용법</span></div>
+  <div class="keys">
+    <kbd>A</kbd><span>AUTO (자동 생성 켜기)</span>
+    <kbd>S</kbd><span>STOP (자동 생성 끄기)</span>
+    <kbd>C</kbd><span>에이전트 채팅 열기/닫기</span>
+    <kbd>/</kbd><span>보관함 검색</span>
+    <kbd>R</kbd><span>새로고침</span>
+    <kbd>Esc</kbd><span>창 닫기</span>
+  </div>
+  <div class="hint" style="font-size:13px;line-height:1.8">
+    · <b>AUTO</b>면 에이전트가 정해진 실행 시간마다 분야를 돌아가며 패키지를 만들어요.<br>
+    · <b>⚡ 수동 생성</b>은 대기열에 들어가 다음 실행 때 가장 먼저 처리돼요.<br>
+    · 지금 바로 받고 싶으면 <b>◉ AGENT</b> 채팅에서 "○○ 분야로 하나 만들어줘"라고 보내세요.<br>
+    · 보관함에서 패키지를 누르면 프롬프트·지침·스킬·설명서를 탭으로 보고 복사하거나 파일로 받을 수 있어요.<br>
+    · 화면은 설정한 간격마다 자동으로 새로고침돼요.
+  </div>
+  <div class="mbtns"><button class="btn solid" data-close>확인</button></div>
+</div></div>
+
+<div class="toasts" id="toasts"></div>
+
+<button class="fab" id="fab" title="에이전트 채팅 (C)">◉ AGENT</button>
 <div class="drawer" id="drawer">
   <div class="dhead">AGENT LINK · 프롬프트 머신 <button id="dClose">✕</button></div>
-  <div class="cmds" id="cmds">
-    <button class="cmd" data-c="[자동 실행] 이번 회차 1개">즉시 1개 생성</button>
-    <button class="cmd" data-c="[일일 보고]">오늘 보고 받기</button>
-    <button class="cmd" data-c="창체 게임 분야 최근 패키지 보여줘">최근 패키지</button>
-  </div>
-  <div class="dbody" id="dbody"><div class="ph" id="dph">채팅 주소가 아직 없어요.<br>⚙ 설정에서 Copilot Studio 채팅 주소를 넣어 주세요.</div></div>
+  <div class="cmds" id="cmds"></div>
+  <div class="dbody" id="dbody"><div class="ph" id="dph"><div>채팅 주소가 아직 없어요.<br>설정에서 Copilot Studio 채팅 주소를 넣어 주세요.</div><button class="btn" id="dSet">⚙ 설정 열기</button></div></div>
 </div>
 
 <script>
 (() => {
+  'use strict';
   const $ = id => document.getElementById(id);
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const store = {
     get(k, d) { try { const v = localStorage.getItem('pm_' + k); return v === null ? d : v; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('pm_' + k, v); } catch (e) {} },
     del(k) { try { localStorage.removeItem('pm_' + k); } catch (e) {} }
   };
-  let cfg = { url: store.get('url', ''), pass: store.get('pass', ''), chat: store.get('chat', ''), poll: +store.get('poll', 15) || 15 };
-  let state = null, timer = null, manCount = 1, busy = false;
+  const cfg = { url: store.get('url', ''), pass: store.get('pass', ''), chat: store.get('chat', ''), poll: +store.get('poll', 15) || 15, notif: store.get('notif', '0') === '1' };
+  let state = null, timer = null, manCount = 1, busy = false, knownIds = null, chatLoaded = '', view = null, vTab = 0, archQ = '', archF = '', archItems = null;
 
-  /* ---------- demo data ---------- */
-  const nowStr = () => {
-    const d = new Date(), p = n => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  const p2 = n => String(n).padStart(2, '0');
+  const nowStr = () => { const d = new Date(); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
+  const parseKst = t => { if (!t) return NaN; const s = String(t).trim().replace(' ', 'T'); return Date.parse(s.length === 16 ? s + ':00+09:00' : s); };
+  const rel = t => {
+    const ms = Date.now() - parseKst(t); if (isNaN(ms)) return '';
+    const m = Math.round(ms / 60000);
+    if (m < 1) return '방금'; if (m < 60) return m + '분 전'; const h = Math.round(m / 60); if (h < 24) return h + '시간 전'; return Math.round(h / 24) + '일 전';
+  };
+
+  /* ================= DEMO ================= */
+  const DEMO_PKG = {
+    '요약설명': '행사 정보를 넣으면 학교 양식에 맞는 가정통신문 초안을 만들어 준다. 담당 교사가 행사 안내문을 쓸 때 쓰며, 결과물은 제목·인사말·안내 표·회신서가 갖춰진 문서다.',
+    '구현방식': '프롬프트 + 프로젝트 지침 + 스킬: 학교 정보는 매번 같고(지침), 문서 구조는 모든 통신문에 반복되므로(스킬)',
+    '클로드용프롬프트': '[역할] 너는 중학교 행정 문서를 잘 쓰는 담당 교사를 돕는 문서 도우미다.\n[목표] 아래 행사 정보로 학부모에게 보낼 가정통신문 초안을 만든다.\n[맥락] 학부모가 읽고 일정과 준비물을 바로 알 수 있어야 한다. 1쪽 이내.\n[입력]\n- 【행사명】 【일시】 【장소】 【대상 학년】\n- 【준비물/비용】 【회신 필요 여부와 마감일】\n[수행 단계]\n1. 제목과 인사말을 쓴다.\n2. 행사 목적, 일시, 장소, 준비물을 표로 정리한다.\n3. 회신이 필요하면 절취선 아래 회신서를 만든다.\n[출력 형식] 제목 / 인사말 1문단 / 안내 표 / 당부 2~3줄 / 회신서\n[지켜야 할 것] 입력에 없는 날짜·금액을 만들지 않는다. 학생 개인정보를 넣지 않는다.\n[완료 기준] 날짜·장소·비용이 입력과 일치 / 회신 마감일이 명시됨 / 1쪽 이내',
+    '프로젝트지침': '이 프로젝트는 학교 가정통신문 작성을 위한 작업 공간이다.\n[배경] 학교명, 교장 이름, 행정실 연락처는 참고 파일 「학교정보.txt」를 따른다.\n[작업 규칙]\n- 존댓말, 1쪽 이내\n- 날짜는 2026. 12. 5.(토) 형식\n[하지 말 것] 입력에 없는 금액·일정을 쓰지 않는다.',
+    '스킬': '---\nname: school-newsletter\ndescription: 학교 가정통신문 초안을 학교 양식(제목, 인사말, 안내 표, 회신서)으로 작성한다. 가정통신문이나 학부모 안내문 작성을 요청받았을 때 사용.\n---\n\n# 가정통신문 작성\n\n## 절차\n1. 행사명, 일시, 장소, 대상, 준비물, 회신 여부를 확인한다.\n2. 아래 구조로 쓴다.\n\n## 출력 형식\n- 제목: "○○ 안내"\n- 인사말: 계절 인사 1문장 + 목적 1문장\n- 안내 표: 항목 | 내용\n- 회신서(필요할 때)\n\n## 주의\n- 입력에 없는 날짜와 금액은 쓰지 않는다.',
+    '커넥터도구': 'Google Drive(선택): 지난 가정통신문 파일을 참고로 읽을 때',
+    '설명서': '■ 이걸로 할 수 있는 일: 행사 정보만 넣으면 가정통신문 초안 완성\n■ 준비물: Claude 프로젝트, (선택) Google Drive 연결\n■ 설치·설정\n 1단계. Claude에서 새 프로젝트 「가정통신문」을 만들고 프로젝트지침을 붙여 넣는다.\n 2단계. 스킬 칸 내용을 SKILL.md로 저장 → school-newsletter 폴더에 넣고 zip으로 묶어 업로드한다.\n 3단계. (선택) Google Drive를 연결한다.\n■ 사용 방법\n 4단계. 프롬프트를 붙여 넣고 【 】 칸을 채운다.\n 5단계. 날짜·금액이 입력과 같은지 확인한다.\n■ 문제 해결: 표가 깨지면 "표를 마크다운으로" 라고 다시 요청한다.'
   };
   const demo = {
     sheetUrl: '#',
-    settings: { mode: '자동', status: '생성중', task: '창체 게임 › 지진대피', started: nowStr(), lastRun: '2026-12-05 11:40', batch: 2 },
+    settings: { mode: '자동', status: '생성중', task: '창체 게임 › 지진대피', started: nowStr(), lastRun: '2026-12-05 11:40', batch: 2, ready: true },
     fields: [
-      { id: 'F01', name: '수업 설계', topics: '탐구 수업;토론 수업;프로젝트 수업', target: '중등 교사', active: 'Y', count: 3, last: '2026-12-05 07:40' },
-      { id: 'F02', name: '창체 게임', topics: '소방안전;지진대피;응급처치;진로체험', target: '중등 교사', active: 'Y', count: 2, last: '2026-12-05 11:40' },
-      { id: 'F03', name: '생기부·평가', topics: '세특 초안;수행평가 루브릭;창체 기록', target: '중등 교사', active: 'Y', count: 2, last: '2026-12-04 15:40' },
-      { id: 'F04', name: '학교 행정', topics: '가정통신문;품의서;회의록', target: '교직원', active: 'N', count: 1, last: '2026-12-04 07:40' },
-      { id: 'F05', name: '업무 자동화', topics: '앱스크립트;시트 수식;Power Automate', target: '교직원', active: 'Y', count: 2, last: '2026-12-05 07:40' }
+      { id: 'F01', name: '수업 설계', topics: '탐구 수업;토론 수업;프로젝트 수업', target: '중등 교사', active: 'Y', count: 3, last: '2026-12-05 07:40', recent: '토론 수업;탐구 수업' },
+      { id: 'F02', name: '창체 게임', topics: '소방안전;지진대피;응급처치;진로체험', target: '중등 교사', active: 'Y', count: 2, last: '2026-12-05 11:40', recent: '응급처치' },
+      { id: 'F03', name: '생기부·평가', topics: '세특 초안;수행평가 루브릭;창체 기록', target: '중등 교사', active: 'Y', count: 2, last: '2026-12-04 15:40', recent: '수행평가 루브릭' },
+      { id: 'F04', name: '학교 행정', topics: '가정통신문;품의서;회의록', target: '교직원', active: 'N', count: 1, last: '2026-12-04 07:40', recent: '가정통신문' },
+      { id: 'F05', name: '업무 자동화', topics: '앱스크립트;시트 수식;Power Automate', target: '교직원', active: 'Y', count: 2, last: '2026-12-05 07:40', recent: '앱스크립트' }
     ],
     queue: [{ id: 'R-261205-131002', time: '2026-12-05 13:10', fieldId: 'F05', field: '업무 자동화', count: 1, status: '대기' }],
     logs: [
@@ -312,177 +458,337 @@ a{color:var(--cyan)}
       { time: '2026-12-04 15:40', mode: '자동', req: 2, ok: 1, fields: '생기부·평가 / 학교 행정', titles: '루브릭 작성기', avg: 6, error: '1건 저장 실패: 연결 시간 초과' }
     ],
     recent: [
-      { id: 'P-261205-114512', time: '2026-12-05 11:45', field: '창체 게임', topic: '응급처치', title: '응급처치 미션 설계기', score: 8, state: '생성됨' },
-      { id: 'P-261205-114130', time: '2026-12-05 11:41', field: '수업 설계', topic: '토론 수업', title: '토론 수업 진행표', score: 7, state: '사용함' },
-      { id: 'P-261205-074410', time: '2026-12-05 07:44', field: '업무 자동화', topic: '앱스크립트', title: '출결 시트 자동 정리', score: 7, state: '생성됨' },
-      { id: 'P-261205-074102', time: '2026-12-05 07:41', field: '수업 설계', topic: '탐구 수업', title: '탐구 질문 생성기', score: 7, state: '생성됨' },
-      { id: 'P-261204-154220', time: '2026-12-04 15:42', field: '생기부·평가', topic: '수행평가 루브릭', title: '루브릭 작성기', score: 5, state: '폐기' }
+      { id: 'P-261205-114512', time: '2026-12-05 11:45', field: '창체 게임', topic: '응급처치', title: '응급처치 미션 설계기', score: 8, via: '자동', state: '생성됨' },
+      { id: 'P-261205-114130', time: '2026-12-05 11:41', field: '수업 설계', topic: '토론 수업', title: '토론 수업 진행표', score: 7, via: '자동', state: '사용함' },
+      { id: 'P-261205-074410', time: '2026-12-05 07:44', field: '업무 자동화', topic: '앱스크립트', title: '출결 시트 자동 정리', score: 7, via: '자동', state: '생성됨' },
+      { id: 'P-261205-074102', time: '2026-12-05 07:41', field: '수업 설계', topic: '탐구 수업', title: '탐구 질문 생성기', score: 7, via: '요청', state: '생성됨' },
+      { id: 'P-261204-154220', time: '2026-12-04 15:42', field: '생기부·평가', topic: '수행평가 루브릭', title: '루브릭 작성기', score: 5, via: '자동', state: '폐기' },
+      { id: 'P-261204-074015', time: '2026-12-04 07:40', field: '학교 행정', topic: '가정통신문', title: '가정통신문 작성기', score: 8, via: '자동', state: '사용함' }
     ],
-    today: { count: 4, avg: 7.3 }, totals: { packages: 10 }
+    daily: (() => { const a = [], n = [1, 3, 0, 2, 4, 2, 4]; for (let i = 6; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5); a.push({ date: `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`, count: n[6 - i] }); } return a; })(),
+    today: { count: 4, avg: 7.3 }, totals: { packages: 16 }
   };
-
-  /* ---------- api ---------- */
-  async function api(action, body) {
-    if (!cfg.url) return demoAction(action, body);
-    if (action === 'state') {
-      const r = await fetch(cfg.url + (cfg.url.includes('?') ? '&' : '?') + 'action=state&t=' + Date.now());
-      const j = await r.json(); if (!j.ok) throw new Error(j.error || '응답 오류'); return j;
+  function demoApi(action, b) {
+    const s = demo, f = id => s.fields.find(x => x.id === id);
+    if (action === 'packages') {
+      const kw = (b.q || '').toLowerCase();
+      return { ok: true, items: s.recent.filter(r => (!b.field || r.field === b.field) && (!kw || (r.title + r.topic + r.field + r.id).toLowerCase().includes(kw))), total: s.recent.length };
     }
-    const r = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(Object.assign({ action, pass: cfg.pass }, body || {})) });
-    const j = await r.json(); if (!j.ok) throw new Error(j.error || '처리 실패'); return j;
-  }
-  function demoAction(action, b) {
-    const s = demo;
+    if (action === 'package') {
+      const m = s.recent.find(r => r.id === b.id) || s.recent[0];
+      return { ok: true, pkg: Object.assign({ ID: m.id, '생성일시': m.time, '분야': m.field, '세부주제': m.topic, '제목': m.title, '품질점수': String(m.score), '실행방식': m.via, '상태': m.state }, DEMO_PKG) };
+    }
     if (action === 'setMode') s.settings.mode = b.mode;
     if (action === 'setBatch') s.settings.batch = b.batch;
-    if (action === 'setActive') { const f = s.fields.find(x => x.id === b.fieldId); if (f) f.active = b.active; }
-    if (action === 'enqueue') { const f = s.fields.find(x => x.id === b.fieldId);
-      s.queue.push({ id: 'R-' + Date.now(), time: nowStr(), fieldId: b.fieldId, field: f ? f.name : b.fieldId, count: b.count, status: '대기' }); }
+    if (action === 'resetStatus') Object.assign(s.settings, { status: '대기', task: '', started: '' });
+    if (action === 'setActive' && f(b.fieldId)) f(b.fieldId).active = b.active;
+    if (action === 'addField') s.fields.push({ id: 'F' + p2(s.fields.length + 1), name: b.name, topics: b.topics.split(/[;,\n]/).map(t => t.trim()).filter(Boolean).join(';'), target: b.target || '교직원', active: 'Y', count: 0, last: '', recent: '' });
+    if (action === 'enqueue') s.queue.push({ id: 'R-' + Date.now().toString().slice(-9), time: nowStr(), fieldId: b.fieldId, field: f(b.fieldId)?.name || b.fieldId, count: b.count, status: '대기' });
     if (action === 'cancel') s.queue = s.queue.filter(q => q.id !== b.reqId);
-    return Promise.resolve(Object.assign({ ok: true, now: nowStr() }, JSON.parse(JSON.stringify(s))));
+    if (action === 'setPkgState') { const r = s.recent.find(x => x.id === b.id); if (r) r.state = b.state; return demoApi('package', { id: b.id }); }
+    if (action === 'ping') return { ok: true, version: 'demo' };
+    return Object.assign({ ok: true, now: nowStr() }, JSON.parse(JSON.stringify(s)));
   }
 
-  /* ---------- render ---------- */
+  /* ================= API ================= */
+  async function api(action, body = {}) {
+    if (!cfg.url) return new Promise(r => setTimeout(() => r(demoApi(action, body)), 120));
+    let r;
+    if (['state', 'package', 'packages'].includes(action)) {
+      const qs = new URLSearchParams(Object.assign({ action, t: Date.now() }, body));
+      r = await fetch(cfg.url + (cfg.url.includes('?') ? '&' : '?') + qs.toString());
+    } else {
+      r = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, pass: cfg.pass }, body)) });
+    }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json(); if (!j.ok) throw new Error(j.error || '처리 실패'); return j;
+  }
+
+  /* ================= RENDER ================= */
   function render(s) {
-    state = s;
-    const st = s.settings || {};
-    const auto = st.mode === '자동', working = st.status === '생성중';
+    const prev = state; state = s;
+    const st = s.settings || {}, auto = st.mode === '자동', working = st.status === '생성중';
     $('mAuto').classList.toggle('act', auto); $('mStop').classList.toggle('act', !auto);
     [...$('batchSeg').children].forEach(b => b.classList.toggle('act', +b.dataset.v === +st.batch));
-    const ring = $('ring'); ring.classList.toggle('off', !auto && !working);
-    let stale = false;
-    if (working && st.started) { const mins = (Date.now() - Date.parse(String(st.started).replace(' ', 'T') + ':00+09:00')) / 60000; stale = mins > 20; }
+    const mins = working && st.started ? (Date.now() - parseKst(st.started)) / 60000 : 0, stale = working && mins > 20;
+    const ring = $('ring'); ring.classList.toggle('off', !auto && !working); ring.classList.toggle('run', working && !stale);
     const color = working ? (stale ? 'var(--mag)' : 'var(--yel)') : auto ? 'var(--grn)' : 'var(--mag)';
     $('stTxt').textContent = working ? (stale ? 'NO RESP' : 'RUNNING') : auto ? 'ONLINE' : 'OFFLINE';
     $('stTxt').style.color = color; $('stTxt').style.textShadow = '0 0 14px ' + color;
-    $('innerRing').setAttribute('stroke', working ? '#f9f002' : auto ? '#39ff88' : '#ff2a6d');
-    $('stSub').textContent = working ? (stale ? '20분 넘게 응답 없음' : '생성 중') : auto ? '자동 대기 중' : '정지됨';
-    $('kvMode').textContent = st.mode || '-';
+    $('innerRing').setAttribute('stroke', working ? (stale ? '#ff2a6d' : '#f9f002') : auto ? '#39ff88' : '#ff2a6d');
+    $('stSub').textContent = working ? (stale ? '응답 없음' : '패키지 생성 중') : auto ? '다음 실행 대기' : '자동 생성 꺼짐';
+    $('stale').classList.toggle('on', stale);
+    $('kvMode').innerHTML = auto ? '<span style="color:var(--grn)">자동</span>' : '<span style="color:var(--mag)">정지</span>';
     $('kvStatus').innerHTML = working ? '<span class="blink" style="color:var(--yel)">● </span>생성중' : esc(st.status || '-');
     $('kvTask').textContent = working ? (st.task || '-') : '-';
-    $('kvStart').textContent = working ? (st.started || '-') : '-';
-    $('kvLast').textContent = st.lastRun || '-';
-    $('kvSync').textContent = (s.now || nowStr()) + (cfg.url ? '' : ' (데모)');
-    $('sToday').textContent = s.today?.count ?? 0;
-    $('sTotal').textContent = s.totals?.packages ?? 0;
+    $('kvStart').innerHTML = working && st.started ? `${esc(st.started.slice(11))}<small>${esc(rel(st.started))}</small>` : '-';
+    $('kvLast').innerHTML = st.lastRun ? `${esc(st.lastRun)}<small>${esc(rel(st.lastRun))}</small>` : '-';
+    $('kvSync').textContent = (s.now || nowStr()).slice(11) + (cfg.url ? '' : ' (데모)');
+    countTo($('sToday'), s.today?.count ?? 0); countTo($('sTotal'), s.totals?.packages ?? 0);
     $('sAvg').textContent = s.today?.avg ? (+s.today.avg).toFixed(1) : '-';
     if (s.sheetUrl) $('sheetLink').href = s.sheetUrl;
 
+    // week chart
+    const daily = s.daily || [], dmax = Math.max(1, ...daily.map(d => d.count)), today = nowStr().slice(0, 10);
+    $('bars').innerHTML = daily.map(d => `<div class="bcol ${d.date === today ? 'today' : ''}"><span class="v">${d.count}</span><div class="b" style="height:${Math.round(d.count / dmax * 64)}px"></div><span class="d">${esc(d.date.slice(5).replace('-', '/'))}</span></div>`).join('');
+    $('wkSum').textContent = '합계 ' + daily.reduce((a, d) => a + d.count, 0);
+
+    // fields
     const fields = s.fields || [], max = Math.max(1, ...fields.map(f => +f.count || 0));
     const curField = working ? String(st.task || '').split('›')[0].trim() : '';
     $('fields').innerHTML = fields.map(f => {
       const on = String(f.active).toUpperCase() === 'Y', w = curField && curField === f.name;
-      const queued = (s.queue || []).filter(q => q.fieldId === f.id && q.status !== '완료').length;
-      return `<div class="fc ${on ? '' : 'off'} ${w ? 'working' : ''}">
+      const queued = (s.queue || []).filter(q => q.fieldId === f.id && (q.status === '대기' || q.status === '처리중')).length;
+      const recent = String(f.recent || '').split(';').map(x => x.trim()).filter(Boolean);
+      const tags = String(f.topics || '').split(';').map(x => x.trim()).filter(Boolean).map(t => `<span class="tag ${recent.includes(t) ? 'used' : ''}">${esc(t)}</span>`).join('');
+      return `<div class="fc ${on ? '' : 'off'} ${w ? 'working' : ''}" data-name="${esc(f.name)}">
         ${w ? '<span class="badge blink">GENERATING</span>' : queued ? `<span class="badge">대기 ${queued}</span>` : ''}
-        <div class="id">${esc(f.id)} · ${esc(f.target)}</div>
-        <div class="nm">${esc(f.name)}</div>
-        <div class="tp">${esc(String(f.topics || '').split(';').join(' · '))}</div>
-        <div class="meta"><span>생성 <b>${esc(f.count || 0)}</b></span><span>${esc(f.last || '기록 없음')}</span></div>
+        <div class="id">${esc(f.id)} · ${esc(f.target)}</div><div class="nm">${esc(f.name)}</div>
+        <div class="tp">${tags}</div>
+        <div class="meta"><span>생성 <b>${esc(f.count || 0)}</b></span><span>${esc(f.last ? rel(f.last) : '기록 없음')}</span></div>
         <div class="bar"><i style="width:${Math.round((+f.count || 0) / max * 100)}%"></i></div>
-        <div class="fbtns">
-          <button class="gen" data-gen="${esc(f.id)}">⚡ 수동 생성</button>
-          <button class="tog ${on ? 'on' : ''}" data-tog="${esc(f.id)}" title="자동 순환에 포함할지">${on ? 'ON' : 'OFF'}</button>
-        </div></div>`;
-    }).join('') || '<div class="empty">분야가 없어요. 시트 「분야」 탭에 행을 추가하세요.</div>';
+        <div class="fbtns"><button class="gen" data-gen="${esc(f.id)}">⚡ 수동 생성</button><button class="tog ${on ? 'on' : ''}" data-tog="${esc(f.id)}" title="자동 순환 포함 여부">${on ? 'ON' : 'OFF'}</button></div></div>`;
+    }).join('') + `<div class="fc add" id="addCard"><span class="plus">+</span>NEW SECTOR<small>분야 추가</small></div>`;
 
-    const q = (s.queue || []).filter(x => x.status !== '완료' && x.status !== '취소');
-    $('queue').innerHTML = q.length ? q.map(x => `<div class="li ${x.status === '처리중' ? 'run' : 'wait'}">
-      ${x.status === '대기' ? `<button class="x" data-cancel="${esc(x.id)}">✕ 취소</button>` : ''}
-      <div>${esc(x.field)} × ${esc(x.count)} <span style="color:${x.status === '처리중' ? 'var(--cyan)' : 'var(--yel)'}">${esc(x.status)}</span></div>
-      <div class="t">${esc(x.id)} · ${esc(x.time)}</div></div>`).join('') : '<div class="empty">대기 중인 요청 없음</div>';
+    // filter options
+    const sel = $('fFilter'), cur = sel.value;
+    sel.innerHTML = '<option value="">모든 분야</option>' + fields.map(f => `<option ${f.name === cur ? 'selected' : ''}>${esc(f.name)}</option>`).join('');
 
+    // queue
+    const q = (s.queue || []).filter(x => x.status !== '취소').slice(-12).reverse();
+    $('queue').innerHTML = q.length ? q.map(x => {
+      const cls = x.status === '처리중' ? 'run' : x.status === '완료' ? 'done' : 'wait';
+      const col = x.status === '처리중' ? 'var(--cyan)' : x.status === '완료' ? 'var(--grn)' : 'var(--yel)';
+      return `<div class="li ${cls}">${x.status === '대기' ? `<button class="x" data-cancel="${esc(x.id)}">✕ 취소</button>` : ''}
+        <div>${esc(x.field)} × ${esc(x.count)} <span style="color:${col}">${x.status === '처리중' ? '<span class="blink">●</span> ' : ''}${esc(x.status)}</span></div>
+        <div class="t">${esc(x.time)} · ${esc(rel(x.time))}${x.result ? ' · ' + esc(x.result) : ''}</div></div>`;
+    }).join('') : '<div class="empty">대기 중인 요청 없음</div>';
+
+    // log
     $('log').innerHTML = (s.logs || []).map(l => {
       const bad = l.error && l.error !== '없음';
-      return `<div><span class="tm">[${esc(l.time)}]</span> ${esc(l.mode)} · ${esc(l.ok)}/${esc(l.req)} <span class="${bad ? 'er' : 'ok'}">${bad ? 'WARN' : 'OK'}</span> · ${esc(l.fields)}${l.avg ? ` · 품질 ${esc(l.avg)}` : ''}${bad ? `<br><span class="er">  └ ${esc(l.error)}</span>` : ''}</div>`;
+      return `<div><span class="tm">[${esc(l.time)}]</span> ${esc(l.mode)} ${esc(l.ok)}/${esc(l.req)} <span class="${bad ? 'er' : 'ok'}">${bad ? 'WARN' : 'OK'}</span> <span class="tm">·</span> ${esc(l.fields)}${l.avg ? ` <span class="tm">· Q</span>${esc(l.avg)}` : ''}
+        ${l.titles ? `<br><span class="ttl">  ├ ${esc(l.titles)}</span>` : ''}${bad ? `<br><span class="er">  └ ${esc(l.error)}</span>` : ''}</div>`;
     }).join('') || '<div class="tm">기록 없음</div>';
 
-    $('recent').innerHTML = (s.recent || []).map(r => {
-      const sc = +r.score || 0;
-      return `<tr><td class="id">${esc(r.id)}</td><td><div>${esc(r.title)}</div><div style="font-size:11px;color:var(--dim)">${esc(r.field)} · ${esc(r.topic)} · ${esc(r.state)}</div></td><td class="sc ${sc >= 7 ? 'hi' : sc && sc < 6 ? 'lo' : ''}">${sc || '-'}</td></tr>`;
-    }).join('') || '<tr><td class="empty">아직 패키지가 없어요</td></tr>';
+    // archive
+    if (!archQ && !archF) renderArch(s.recent || [], newIds(s.recent || [], prev));
+    renderCmds();
   }
 
+  function newIds(list, prev) {
+    const ids = list.map(r => r.id); let fresh = [];
+    if (knownIds) fresh = ids.filter(id => !knownIds.has(id));
+    knownIds = new Set([...(knownIds || []), ...ids]);
+    if (prev && fresh.length) fresh.forEach(id => { const r = list.find(x => x.id === id); announce(r); });
+    return prev ? fresh : [];
+  }
+  function announce(r) {
+    toast(`NEW PACKAGE · ${r.field} · ${r.title}`, 'new');
+    if (cfg.notif && 'Notification' in window && Notification.permission === 'granted') {
+      try { new Notification('PROMPT//MACHINE · 새 패키지', { body: `${r.field} · ${r.title}` }); } catch (e) {}
+    }
+  }
+  function renderArch(items, fresh = []) {
+    archItems = items;
+    $('plist').innerHTML = items.length ? items.map(r => {
+      const sc = +r.score || 0, stc = r.state === '사용함' ? 'used' : r.state === '폐기' ? 'drop' : '';
+      return `<div class="pi ${fresh.includes(r.id) ? 'new' : ''}" data-open="${esc(r.id)}"><div><div class="tt">${esc(r.title)}${r.state && r.state !== '생성됨' ? `<span class="stt ${stc}">${esc(r.state)}</span>` : ''}</div>
+        <div class="mt">${esc(r.field)} · ${esc(r.topic)} · ${esc(r.via || '')} · ${esc(rel(r.time) || r.time)}</div></div>
+        <div class="sc ${sc >= 7 ? 'hi' : sc && sc < 6 ? 'lo' : ''}">${sc || '-'}</div></div>`;
+    }).join('') : `<div class="empty">${archQ || archF ? '조건에 맞는 패키지가 없어요' : '아직 패키지가 없어요'}</div>`;
+  }
+  function renderCmds() {
+    const fs = (state?.fields || []).filter(f => String(f.active).toUpperCase() === 'Y');
+    $('cmds').innerHTML = `<button class="cmd" data-c="[자동 실행] 이번 회차 1개">⚡ 즉시 1개</button><button class="cmd" data-c="[일일 보고]">오늘 보고</button>` +
+      fs.map(f => `<button class="cmd" data-c="${esc(f.name)} 분야로 하나 만들어줘">${esc(f.name)}</button>`).join('');
+  }
+  function countTo(el, to) {
+    const from = +el.textContent || 0; if (from === +to) return;
+    const t0 = performance.now(), d = 600;
+    const step = t => { const k = Math.min(1, (t - t0) / d); el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+
+  /* ================= VIEWER ================= */
+  const TABS = [['클로드용프롬프트', '프롬프트', 'm'], ['프로젝트지침', '프로젝트 지침', 'm'], ['스킬', '스킬', 'm'], ['커넥터도구', '커넥터·도구', 'k'], ['설명서', '설명서', 'k'], ['구현방식', '구현방식', 'k']];
+  async function openPkg(id) {
+    openModal('mView'); $('vTitle').textContent = '불러오는 중…'; $('vPre').textContent = ''; $('vSum').textContent = ''; $('vTabs').innerHTML = '';
+    try { const j = await api('package', { id }); view = j.pkg; vTab = 0; drawView(); }
+    catch (e) { toast(e.message, 'err'); closeModal('mView'); }
+  }
+  function drawView() {
+    const p = view, sc = +p['품질점수'] || 0;
+    $('vId').textContent = p.ID; $('vTitle').textContent = p['제목'] || '(제목 없음)';
+    $('vMeta').textContent = [p['분야'], p['세부주제'], p['생성일시'], p['실행방식']].filter(Boolean).join(' · ');
+    $('vScore').textContent = sc ? sc + '/8' : '-'; $('vScore').className = 'sc ' + (sc >= 7 ? 'hi' : sc && sc < 6 ? 'lo' : '');
+    $('vSum').textContent = p['요약설명'] || '요약 없음';
+    $('vTabs').innerHTML = TABS.map((t, i) => { const v = String(p[t[0]] || ''); const na = !v || /^해당\s*없음/.test(v);
+      return `<button class="tab ${i === vTab ? 'act' : ''} ${na ? 'na' : ''}" data-tab="${i}">${esc(t[1])}</button>`; }).join('');
+    const t = TABS[vTab], txt = String(p[t[0]] || '내용 없음');
+    $('vPre').textContent = txt; $('vPre').className = t[2] === 'k' ? 'kr' : '';
+    $('vSkill').style.display = /^---[\s\S]*?name:/.test(String(p['스킬'] || '').trim()) ? '' : 'none';
+    const states = ['생성됨', '사용함', '폐기'];
+    $('vState').innerHTML = states.map((s, i) => `<button class="pill s${i} ${p['상태'] === s ? 'act' : ''}" data-st="${s}">${s}</button>`).join('');
+  }
+  function download(name, text) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/markdown;charset=utf-8' }));
+    a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  async function copy(text, msg) {
+    try { await navigator.clipboard.writeText(text); toast(msg || '복사했어요'); }
+    catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast(msg || '복사했어요'); } catch (x) { toast('복사가 막혔어요', 'err'); } ta.remove(); }
+  }
+
+  /* ================= UI helpers ================= */
   function setLink(ok, msg) {
-    $('linkDot').style.background = ok === null ? 'var(--yel)' : ok ? 'var(--grn)' : 'var(--mag)';
-    $('linkDot').style.boxShadow = '0 0 8px ' + $('linkDot').style.background;
-    $('linkTxt').textContent = msg;
+    const c = ok === null ? 'var(--yel)' : ok ? 'var(--grn)' : 'var(--mag)';
+    $('linkDot').style.background = c; $('linkDot').style.boxShadow = '0 0 8px ' + c; $('linkTxt').textContent = msg;
   }
-  function toast(msg, err) {
-    const t = $('toast'); t.textContent = msg; t.className = 'toast on' + (err ? ' err' : '');
-    clearTimeout(t._h); t._h = setTimeout(() => t.className = 'toast', 2600);
+  function toast(msg, kind) {
+    const t = document.createElement('div'); t.className = 'toast' + (kind ? ' ' + kind : ''); t.textContent = msg;
+    $('toasts').appendChild(t); setTimeout(() => { t.style.transition = '.3s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, kind === 'new' ? 5000 : 2600);
   }
-  async function load() {
+  const openModal = id => $(id).classList.add('on');
+  const closeModal = id => $(id).classList.remove('on');
+  document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.classList.remove('on'); }));
+
+  async function load(silent) {
     try { const s = await api('state'); render(s); setLink(cfg.url ? true : null, cfg.url ? 'LINK OK' : 'DEMO'); }
-    catch (e) { setLink(false, '연결 실패'); toast('불러오기 실패: ' + e.message, true); }
+    catch (e) { setLink(false, '연결 실패'); if (!silent) toast('불러오기 실패: ' + e.message, 'err'); }
   }
   async function act(action, body, okMsg) {
-    if (busy) return; busy = true;
-    if (cfg.url && !cfg.pass) { busy = false; toast('설정에서 관리 암호를 먼저 넣어 주세요', true); openModal(); return; }
-    try { const s = await api(action, body); if (s.settings) render(s); else await load(); toast(okMsg); }
-    catch (e) { toast(e.message, true); } finally { busy = false; }
+    if (busy) return; if (cfg.url && !cfg.pass) { toast('설정에서 관리 암호를 먼저 넣어 주세요', 'err'); openSettings(); return; }
+    busy = true; document.body.style.cursor = 'progress';
+    try { const s = await api(action, body); if (s.settings) render(s); else await load(true); toast(okMsg); return s; }
+    catch (e) { toast(e.message, 'err'); } finally { busy = false; document.body.style.cursor = ''; }
   }
-  function startPoll() { clearInterval(timer); timer = setInterval(load, Math.max(5, cfg.poll) * 1000); }
+  function startPoll() { clearInterval(timer); timer = setInterval(() => { if (!document.hidden) load(true); }, Math.max(5, cfg.poll) * 1000); }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(true); });
 
-  /* ---------- events ---------- */
-  $('mAuto').onclick = () => act('setMode', { mode: '자동' }, 'AUTO 모드로 전환했어요');
-  $('mStop').onclick = () => act('setMode', { mode: '정지' }, '자동 생성을 멈췄어요');
+  /* ================= EVENTS ================= */
+  $('mAuto').onclick = () => act('setMode', { mode: '자동' }, '▶ AUTO 모드: 다음 실행부터 자동 생성해요');
+  $('mStop').onclick = () => act('setMode', { mode: '정지' }, '■ STOP: 자동 생성을 멈췄어요');
+  $('resetBtn').onclick = () => act('resetStatus', {}, '상태를 대기로 되돌렸어요');
   $('batchSeg').onclick = e => { const v = e.target.dataset.v; if (v) act('setBatch', { batch: +v }, `자동 1회당 ${v}개로 바꿨어요`); };
-  $('manSeg').onclick = e => { const v = e.target.dataset.v; if (!v) return; manCount = +v;
-    [...$('manSeg').children].forEach(b => b.classList.toggle('act', b === e.target)); };
+  $('manSeg').onclick = e => { const v = e.target.dataset.v; if (!v) return; manCount = +v; [...$('manSeg').children].forEach(b => b.classList.toggle('act', b === e.target)); };
   $('fields').onclick = e => {
+    if (e.target.closest('#addCard')) { $('afName').value = ''; $('afTopics').value = ''; openModal('mAdd'); setTimeout(() => $('afName').focus(), 50); return; }
     const g = e.target.closest('[data-gen]'), t = e.target.closest('[data-tog]');
-    if (g) { const f = state.fields.find(x => x.id === g.dataset.gen); act('enqueue', { fieldId: g.dataset.gen, count: manCount }, `${f ? f.name : ''} ${manCount}개 요청을 대기열에 넣었어요`); }
+    if (g) { const f = state.fields.find(x => x.id === g.dataset.gen); act('enqueue', { fieldId: g.dataset.gen, count: manCount }, `⚡ ${f ? f.name : ''} ${manCount}개 요청을 대기열에 넣었어요`); }
     if (t) { const f = state.fields.find(x => x.id === t.dataset.tog); const nv = String(f.active).toUpperCase() === 'Y' ? 'N' : 'Y';
       act('setActive', { fieldId: f.id, active: nv }, `${f.name}: 자동 순환 ${nv === 'Y' ? '포함' : '제외'}`); }
   };
-  $('queue').onclick = e => { const c = e.target.closest('[data-cancel]'); if (c) act('cancel', { reqId: c.dataset.cancel }, '요청을 취소했어요'); };
-  $('refreshBtn').onclick = load;
-  const openModal = () => { $('inUrl').value = cfg.url; $('inPass').value = cfg.pass; $('inChat').value = cfg.chat; $('inPoll').value = cfg.poll; $('modal').classList.add('on'); };
-  $('setBtn').onclick = openModal;
-  $('mClose').onclick = () => $('modal').classList.remove('on');
-  $('mSave').onclick = () => {
-    cfg.url = $('inUrl').value.trim(); cfg.pass = $('inPass').value; cfg.poll = Math.max(5, +$('inPoll').value || 15);
-    cfg.chat = parseChat($('inChat').value);
-    store.set('url', cfg.url); store.set('pass', cfg.pass); store.set('poll', cfg.poll); store.set('chat', cfg.chat); chatLoaded = '';
-    $('modal').classList.remove('on'); $('demo').classList.toggle('on', !cfg.url); load(); startPoll(); toast('설정을 저장했어요');
+  $('fields').addEventListener('dblclick', e => {
+    const card = e.target.closest('.fc[data-name]'); if (!card || e.target.closest('button')) return;
+    copy(card.dataset.name + ' 분야로 하나 만들어줘', '복사했어요. 채팅창에 붙여 넣으면 바로 생성돼요'); openChat();
+  });
+  $('afSave').onclick = async () => {
+    const name = $('afName').value.trim(), topics = $('afTopics').value.trim(), target = $('afTarget').value.trim();
+    if (!name || !topics) { toast('분야 이름과 세부주제를 입력해 주세요', 'err'); return; }
+    const r = await act('addField', { name, topics, target }, `+ ${name} 분야를 추가했어요`); if (r) closeModal('mAdd');
   };
-  $('mClear').onclick = () => { ['url', 'pass', 'chat'].forEach(store.del); cfg.url = ''; cfg.pass = ''; cfg.chat = ''; chatLoaded = ''; $('modal').classList.remove('on'); $('demo').classList.add('on'); load(); };
-  setInterval(() => { const d = new Date(), p = n => String(n).padStart(2, '0');
-    $('clock').textContent = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())} KST`; }, 1000);
+  $('queue').onclick = e => { const c = e.target.closest('[data-cancel]'); if (c) act('cancel', { reqId: c.dataset.cancel }, '요청을 취소했어요'); };
+  $('plist').onclick = e => { const r = e.target.closest('[data-open]'); if (r) openPkg(r.dataset.open); };
+  let qTimer = null;
+  const searchArch = async () => {
+    archQ = $('q').value.trim(); archF = $('fFilter').value;
+    if (!archQ && !archF) { renderArch(state?.recent || []); return; }
+    try { const j = await api('packages', { q: archQ, field: archF, limit: 60 }); renderArch(j.items || []); } catch (e) { toast(e.message, 'err'); }
+  };
+  $('q').oninput = () => { clearTimeout(qTimer); qTimer = setTimeout(searchArch, 350); };
+  $('fFilter').onchange = searchArch;
+  $('vTabs').onclick = e => { const t = e.target.closest('[data-tab]'); if (t) { vTab = +t.dataset.tab; drawView(); } };
+  $('vCopy').onclick = () => copy($('vPre').textContent, `「${TABS[vTab][1]}」 복사했어요`);
+  $('vSkill').onclick = () => download('SKILL.md', String(view['스킬'] || ''));
+  $('vAll').onclick = () => {
+    const p = view, md = [`# ${p['제목']}`, '', `- ID: ${p.ID}`, `- 분야: ${p['분야']} / ${p['세부주제']}`, `- 품질: ${p['품질점수']}/8`, '', '## 요약', p['요약설명'] || '', '', '## 구현방식', p['구현방식'] || '',
+      '', '## 클로드용 프롬프트', '```', p['클로드용프롬프트'] || '', '```', '', '## 프로젝트 지침', '```', p['프로젝트지침'] || '', '```', '', '## 스킬 (SKILL.md)', '```markdown', p['스킬'] || '', '```',
+      '', '## 커넥터·도구', p['커넥터도구'] || '', '', '## 설명서', p['설명서'] || ''].join('\n');
+    download(`${p.ID}_${String(p['제목'] || '').replace(/[\\/:*?"<>|\s]+/g, '_')}.md`, md);
+  };
+  $('vState').onclick = async e => {
+    const b = e.target.closest('[data-st]'); if (!b || !view) return;
+    if (cfg.url && !cfg.pass) { toast('설정에서 관리 암호를 먼저 넣어 주세요', 'err'); return; }
+    try { const j = await api('setPkgState', { id: view.ID, state: b.dataset.st }); view = j.pkg; drawView(); toast(`상태: ${b.dataset.st}`); load(true); if (archQ || archF) searchArch(); }
+    catch (x) { toast(x.message, 'err'); }
+  };
 
-  /* ---------- agent chat ---------- */
-  let chatLoaded = '';
+  // settings
+  function openSettings() { $('inUrl').value = cfg.url; $('inPass').value = cfg.pass; $('inChat').value = cfg.chat; $('inPoll').value = cfg.poll; $('inNotif').checked = cfg.notif; $('testOut').textContent = ''; openModal('mSet'); }
   function parseChat(v) {
     v = String(v || '').trim(); if (!v) return '';
     const m = v.match(/src\s*=\s*["']?([^"'\s>]+)/i); if (m) v = m[1];
-    v = v.replace(/&amp;/g, '&');
+    v = v.replace(/&amp;/g, '&').replace(/["'>].*$/, '');
     return /^https:\/\/copilotstudio\.microsoft\.com\//.test(v) ? v : '';
   }
+  $('setBtn').onclick = openSettings; $('demoSet').onclick = openSettings; $('dSet').onclick = openSettings;
+  $('setTest').onclick = async () => {
+    const url = $('inUrl').value.trim(), pass = $('inPass').value, out = $('testOut');
+    if (!url) { out.innerHTML = '<span style="color:var(--mag)">✕ 웹 앱 주소를 넣어 주세요</span>'; return; }
+    out.innerHTML = '<span class="blink" style="color:var(--yel)">● 연결 확인 중…</span>';
+    try {
+      const g = await (await fetch(url + (url.includes('?') ? '&' : '?') + 'action=state&t=' + Date.now())).json();
+      if (!g.ok) throw new Error(g.error);
+      const p = await (await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'ping', pass }) })).json();
+      out.innerHTML = p.ok ? `<span style="color:var(--grn)">✓ 연결 성공 · 분야 ${g.fields.length}개 · 패키지 ${g.totals.packages}개 · 암호 확인됨${g.settings.ready ? '' : ' · ⚠ setupMachine을 아직 실행하지 않았어요'}</span>`
+        : `<span style="color:var(--yel)">△ 읽기는 되지만 ${esc(p.error)}</span>`;
+    } catch (e) { out.innerHTML = `<span style="color:var(--mag)">✕ 연결 실패: ${esc(e.message)} · 배포 액세스가 "모든 사용자"인지 확인하세요</span>`; }
+  };
+  $('setSave').onclick = async () => {
+    cfg.url = $('inUrl').value.trim(); cfg.pass = $('inPass').value; cfg.poll = Math.max(5, +$('inPoll').value || 15);
+    const chatIn = $('inChat').value.trim(); cfg.chat = parseChat(chatIn);
+    if (chatIn && !cfg.chat) toast('채팅 주소 형식이 맞지 않아요 (copilotstudio.microsoft.com 주소만)', 'err');
+    cfg.notif = $('inNotif').checked;
+    if (cfg.notif && 'Notification' in window && Notification.permission === 'default') { try { await Notification.requestPermission(); } catch (e) {} }
+    store.set('url', cfg.url); store.set('pass', cfg.pass); store.set('poll', cfg.poll); store.set('chat', cfg.chat); store.set('notif', cfg.notif ? '1' : '0');
+    chatLoaded = ''; knownIds = null; closeModal('mSet'); $('demo').classList.toggle('on', !cfg.url); await load(); startPoll(); toast('설정을 저장했어요');
+  };
+  $('setClear').onclick = () => { ['url', 'pass', 'chat'].forEach(store.del); cfg.url = cfg.pass = cfg.chat = ''; chatLoaded = ''; knownIds = null; closeModal('mSet'); $('demo').classList.add('on'); load(); toast('연결을 지웠어요'); };
+  $('helpBtn').onclick = () => openModal('mHelp');
+  $('refreshBtn').onclick = () => { load(); if (archQ || archF) searchArch(); toast('새로고침'); };
+
+  // chat
   function openChat() {
     $('drawer').classList.add('on');
     if (!cfg.chat) { $('dph').style.display = 'flex'; return; }
     if (chatLoaded !== cfg.chat) {
       $('dbody').querySelectorAll('iframe').forEach(f => f.remove());
-      const f = document.createElement('iframe'); f.src = cfg.chat; f.title = '프롬프트 머신 채팅';
-      f.setAttribute('allow', 'clipboard-write'); $('dbody').appendChild(f); chatLoaded = cfg.chat;
+      const f = document.createElement('iframe'); f.src = cfg.chat; f.title = '프롬프트 머신 채팅'; f.setAttribute('allow', 'clipboard-write; microphone');
+      $('dbody').appendChild(f); chatLoaded = cfg.chat;
     }
     $('dph').style.display = 'none';
   }
-  $('fab').onclick = () => $('drawer').classList.contains('on') ? $('drawer').classList.remove('on') : openChat();
-  $('dClose').onclick = () => $('drawer').classList.remove('on');
-  $('cmds').onclick = async e => {
-    const c = e.target.closest('[data-c]'); if (!c) return;
-    try { await navigator.clipboard.writeText(c.dataset.c); toast('복사했어요. 채팅창에 붙여 넣고 보내세요'); }
-    catch (x) { toast('복사가 막혔어요: ' + c.dataset.c, true); }
-    openChat();
-  };
-  $('fields').addEventListener('dblclick', e => {
-    const card = e.target.closest('.fc'); if (!card) return;
-    const nm = card.querySelector('.nm')?.textContent; if (!nm) return;
-    navigator.clipboard?.writeText(nm + ' 분야로 하나 만들어줘').then(() => { toast('복사했어요. 채팅창에 붙여 넣으면 바로 생성돼요'); openChat(); });
+  const toggleChat = () => $('drawer').classList.contains('on') ? $('drawer').classList.remove('on') : openChat();
+  $('fab').onclick = toggleChat; $('dClose').onclick = () => $('drawer').classList.remove('on');
+  $('cmds').onclick = e => { const c = e.target.closest('[data-c]'); if (!c) return; copy(c.dataset.c, '복사했어요. 채팅창에 붙여 넣고 보내세요'); openChat(); };
+
+  // keyboard
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { document.querySelectorAll('.modal.on').forEach(m => m.classList.remove('on')); $('drawer').classList.remove('on'); return; }
+    if (e.target.closest('input,textarea,select') || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('.modal.on')) return;
+    const k = e.key.toLowerCase();
+    if (k === 'a') $('mAuto').click(); else if (k === 's') $('mStop').click(); else if (k === 'c') toggleChat();
+    else if (k === 'r') $('refreshBtn').click(); else if (k === '/') { e.preventDefault(); $('q').focus(); } else if (e.key === '?') openModal('mHelp');
   });
+
+  // clock
+  setInterval(() => { const d = new Date(); $('clock').textContent = `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())} KST`; }, 1000);
+
+  // boot
+  (function boot() {
+    const el = $('boot');
+    let seen = false; try { seen = sessionStorage.getItem('pm_boot') === '1'; sessionStorage.setItem('pm_boot', '1'); } catch (e) {}
+    const done = () => { el.classList.add('out'); setTimeout(() => el.remove(), 500); };
+    if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.remove(); return; }
+    el.onclick = done;
+    const lines = ['&gt; BOOTING PROMPT//MACHINE v2 ……', '&gt; LINK  google.sheets ……………… <span class="ok">OK</span>',
+      '&gt; LINK  copilot.studio.agent ……… <span class="ok">ONLINE</span>', '&gt; LOAD  claude.package.engine ……… <span class="ok">READY</span>', '&gt; <span class="mg">WELCOME, OPERATOR.</span>'];
+    let i = 0; const pre = $('bootTxt');
+    const tick = () => { pre.innerHTML += lines[i++] + '\n'; if (i < lines.length) setTimeout(tick, 230); else setTimeout(done, 500); };
+    setTimeout(tick, 150);
+  })();
 
   $('demo').classList.toggle('on', !cfg.url);
   load(); startPoll();
