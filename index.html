@@ -375,6 +375,7 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);padding
       <button class="btn" id="vCopy">이 탭 복사</button>
       <button class="btn yel" id="vSkill">SKILL.md 받기</button>
       <button class="btn solid" id="vAll">전체 .md 받기</button>
+      <button class="btn mag" id="vKit" title="Claude 프로젝트에 바로 올릴 파일 묶음(zip)">📦 프로젝트 키트 받기</button>
     </div>
   </div>
 </div></div>
@@ -707,6 +708,55 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);padding
       '', '## 클로드용 프롬프트', '```', p['클로드용프롬프트'] || '', '```', '', '## 프로젝트 지침', '```', p['프로젝트지침'] || '', '```', '', '## 스킬 (SKILL.md)', '```markdown', p['스킬'] || '', '```',
       '', '## 커넥터·도구', p['커넥터도구'] || '', '', '## 설명서', p['설명서'] || ''].join('\n');
     download(`${p.ID}_${String(p['제목'] || '').replace(/[\\/:*?"<>|\s]+/g, '_')}.md`, md);
+  };
+  /* ================= PROJECT KIT (zip) ================= */
+  let jszipP = null;
+  const loadZip = () => jszipP || (jszipP = new Promise((ok, no) => { if (window.JSZip) return ok(window.JSZip);
+    const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+    sc.onload = () => ok(window.JSZip); sc.onerror = () => { jszipP = null; no(new Error('zip 도구를 불러오지 못했어요')); }; document.head.appendChild(sc); }));
+  const safeName = (s, d) => (String(s || '').trim().replace(/[\\/:*?"<>|]+/g, '_').replace(/\s+/g, '_').slice(0, 60)) || d;
+  function splitKnowledge(instr) {
+    const t = String(instr || ''), mk = t.search(/【\s*프로젝트에\s*올릴\s*지식\s*파일\s*】/);
+    const main = (mk >= 0 ? t.slice(0, mk) : t).trim(), sect = mk >= 0 ? t.slice(mk) : '';
+    const files = [], re = /^[ \t]*={3,}\s*파일\s*[:：]\s*(.+?)\s*={3,}[ \t]*$/gm; let m, last = null;
+    while ((m = re.exec(sect))) { if (last) last.body = sect.slice(last.end, m.index); last = { name: m[1], end: re.lastIndex }; files.push(last); }
+    if (last) last.body = sect.slice(last.end);
+    const out = files.map(f => ({ name: /\.\w{2,4}$/.test(f.name) ? f.name : f.name + '.txt', body: String(f.body || '').trim() + '\n' })).filter(f => f.body.trim());
+    if (!out.length && sect.trim()) out.push({ name: '지식파일_초안_모음.md', body: sect.trim() + '\n\n(이 패키지는 파일 구분 표시 전 형식이라 한 파일에 모아 두었어요. 파일별로 나눠 저장해 주세요.)\n' });
+    return { main, files: out };
+  }
+  function splitSkills(sk) {
+    const t = String(sk || '').trim(); if (!t || /^해당\s*없음/.test(t)) return [];
+    return t.split(/^[ \t]*-{2,}\s*스킬\s*\d+\s*-{2,}[ \t]*$/m).map(x => x.trim()).filter(x => /^---[\s\S]*?name\s*:/.test(x))
+      .map((x, i) => ({ name: safeName((x.match(/^name\s*:\s*["']?([^"'\n]+)/m) || [])[1], 'skill-' + (i + 1)).toLowerCase(), body: x + '\n' }));
+  }
+  async function buildKit(p) {
+    const JSZip = await loadZip(), zip = new JSZip(), root = safeName(p['제목'], p.ID);
+    const f = zip.folder(root), kn = splitKnowledge(p['프로젝트지침']), skills = splitSkills(p['스킬']);
+    const na = v => !String(v || '').trim() || /^해당\s*없음/.test(String(v).trim());
+    const readme = [`# ${p['제목']}`, '', `- ID: ${p.ID} · 분야: ${p['분야'] || ''} / ${p['세부주제'] || ''} · 품질 ${p['품질점수'] || '-'}/8`, '', p['요약설명'] || '', '',
+      '## 이 키트로 Claude 프로젝트 만드는 순서',
+      '1. Claude에서 새 프로젝트를 만들고, 「01_프로젝트지침.md」 내용을 프로젝트 지침 칸에 붙여 넣어요.',
+      `2. 「지식파일」 폴더의 파일 ${kn.files.length}개를 【 】 칸을 채운 뒤 프로젝트 지식에 올려요.`,
+      skills.length ? `3. 「스킬」 폴더의 zip ${skills.length}개를 설정 → 기능(Capabilities) → 스킬에서 업로드해요.` : '3. 이 패키지는 스킬이 없어요.',
+      '4. 작업할 때마다 「02_작업프롬프트.md」에서 해당 번호 프롬프트를 복사해 프로젝트 안 새 대화에 붙여 넣어요.',
+      '5. 자세한 준비물·주의사항은 아래 설명서를 따라요.', '', '---', '', '## 설명서', '', p['설명서'] || ''].join('\n');
+    f.file('00_먼저읽기_설명서.md', readme);
+    f.file('01_프로젝트지침.md', kn.main + '\n');
+    f.file('02_작업프롬프트.md', String(p['클로드용프롬프트'] || '') + '\n');
+    kn.files.forEach(k => f.file('지식파일/' + safeName(k.name.replace(/\.\w+$/, ''), 'file') + (k.name.match(/\.\w{2,4}$/) || ['.txt'])[0], k.body));
+    for (const s of skills) { const z = new JSZip(); z.folder(s.name).file('SKILL.md', s.body);
+      f.file(`스킬/${s.name}.zip`, await z.generateAsync({ type: 'uint8array' })); f.file(`스킬/${s.name}_SKILL.md(미리보기).md`, s.body); }
+    if (!na(p['커넥터도구'])) f.file('03_커넥터·도구.md', String(p['커넥터도구']) + '\n');
+    if (!na(p['구현방식'])) f.file('04_구현방식·검토기록.md', String(p['구현방식']) + '\n');
+    return { blob: await zip.generateAsync({ type: 'blob' }), name: `${p.ID}_${root}_키트.zip`, nk: kn.files.length, ns: skills.length };
+  }
+  $('vKit').onclick = async () => {
+    if (!view) return; const b = $('vKit'); b.disabled = true; const old = b.textContent; b.textContent = '묶는 중…';
+    try { const k = await buildKit(view); const a = document.createElement('a'); a.href = URL.createObjectURL(k.blob); a.download = k.name;
+      document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+      toast(`📦 키트 받기 완료: 지식 파일 ${k.nk}개 · 스킬 ${k.ns}개`); }
+    catch (e) { toast(e.message, 'err'); } finally { b.disabled = false; b.textContent = old; }
   };
   $('vState').onclick = async e => {
     const b = e.target.closest('[data-st]'); if (!b || !view) return;
