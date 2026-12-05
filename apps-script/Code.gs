@@ -7,7 +7,7 @@
 
 const PASSCODE = '1234';          // ← 대시보드에서 쓸 관리 암호로 바꾸세요 (setupMachine 실행 때 저장됨)
 const TZ = 'Asia/Seoul';
-const VERSION = '2.0';
+const VERSION = '2.2';
 
 const TAB = { field: '분야', pkg: '패키지', log: '실행기록', set: '설정', req: '요청' };
 const SET_HEAD = ['머신모드', '현재상태', '현재작업', '작업시작', '마지막실행', '회차개수'];
@@ -67,6 +67,13 @@ function doPost(e) {
     const pass = PropertiesService.getScriptProperties().getProperty('PASS') || PASSCODE;
     if (String(b.pass) !== String(pass)) return json_({ ok: false, error: '관리 암호가 맞지 않아요' });
     if (b.action === 'ping') return json_({ ok: true, version: VERSION });
+    if (b.action === 'agent') {
+      lock.waitLock(20000);
+      const req = typeof b.req === 'string' ? JSON.parse(b.req || '{}') : (b.req || {});
+      const out = agent_(SpreadsheetApp.getActiveSpreadsheet(), req);
+      SpreadsheetApp.flush();
+      return json_({ ok: true, result: out });
+    }
     lock.waitLock(10000);
     const ss = SpreadsheetApp.getActiveSpreadsheet();
 
@@ -74,6 +81,7 @@ function doPost(e) {
       case 'setMode':
         if (['자동', '정지'].indexOf(b.mode) < 0) throw new Error('모드 값이 올바르지 않아요');
         mustSheet_(ss, TAB.set).getRange('A2').setValue(b.mode);
+        if (b.mode === '자동') kick_(ss);
         break;
 
       case 'setBatch': {
@@ -118,6 +126,8 @@ function doPost(e) {
         const now = new Date();
         const id = 'R-' + Utilities.formatDate(now, TZ, 'yyMMdd-HHmmss');
         mustSheet_(ss, TAB.req).appendRow([id, fmt_(now), String(hit[0]), String(hit[1]), n, '대기', '', '']);
+        SpreadsheetApp.flush();
+        kick_(ss);
         break;
       }
 
@@ -234,6 +244,121 @@ function getPackage_(id) {
   const o = {};
   PKG_HEAD.forEach((h, k) => o[h] = k === 1 ? fmt_(v[k]) : (v[k] === '' ? '' : String(v[k])));
   return o;
+}
+
+/* ---------- 에이전트(시트 기록원) 전용 ----------
+ * Copilot Studio 워크플로 도구가 {action:'agent', pass, req:{op, ...}} 로 부른다.
+ * 시각 칸에 '지금'을 넣으면 현재 한국 시간으로 바꾼다.
+ */
+function agent_(ss, r) {
+  const now = fmt_(new Date());
+  const nv = v => (v === '지금' || v === 'now') ? now : (v === undefined || v === null ? '' : String(v));
+  switch (r.op) {
+    case 'state': {
+      const sv = mustSheet_(ss, TAB.set).getRange(2, 1, 1, 6).getValues()[0];
+      const reqs = rows_(ss.getSheetByName(TAB.req), 8)
+        .filter(x => String(x[0]) && String(x[5]) === '대기')
+        .map(x => ({ 요청ID: String(x[0]), 요청일시: fmt_(x[1]), 분야ID: String(x[2]), 분야: String(x[3]), 개수: parseInt(x[4], 10) || 1 }))
+        .sort((a, b) => a.요청일시 < b.요청일시 ? -1 : 1);
+      const fields = rows_(ss.getSheetByName(TAB.field), 8).filter(x => String(x[0])).map(x => ({
+        분야ID: String(x[0]), 분야: String(x[1]), 세부주제후보: String(x[2]), 대상: String(x[3]), 활성: String(x[4]),
+        생성수: parseInt(x[5], 10) || 0, 마지막생성: fmt_(x[6]), 최근세부주제: String(x[7] || '') }));
+      return { 지금: now,
+        설정: { 머신모드: String(sv[0]), 현재상태: String(sv[1]), 현재작업: String(sv[2]), 작업시작: fmt_(sv[3]), 마지막실행: fmt_(sv[4]), 회차개수: parseInt(sv[5], 10) || 1 },
+        대기요청: reqs, 분야: fields };
+    }
+    case 'setStatus': {
+      const sh = mustSheet_(ss, TAB.set);
+      const col = { 현재상태: 2, 현재작업: 3, 작업시작: 4, 마지막실행: 5 };
+      Object.keys(col).forEach(k => { if (k in r) sh.getRange(2, col[k]).setValue(nv(r[k])); });
+      return { 완료: true };
+    }
+    case 'updateRequest': {
+      const q = mustSheet_(ss, TAB.req);
+      const i = findRow_(q, 1, r.요청ID);
+      if (i < 0) throw new Error('요청ID를 찾을 수 없어요: ' + r.요청ID);
+      const col = { 상태: 6, 처리일시: 7, 결과ID: 8 };
+      Object.keys(col).forEach(k => { if (k in r) q.getRange(i, col[k]).setValue(nv(r[k])); });
+      return { 완료: true };
+    }
+    case 'savePackage': {
+      const p = mustSheet_(ss, TAB.pkg);
+      const d = new Date();
+      let id = 'P-' + Utilities.formatDate(d, TZ, 'yyMMdd-HHmmss');
+      while (findRow_(p, 1, id) > 0) id += 'a';
+      const v = r.패키지 || r;
+      const row = PKG_HEAD.map(h => h === 'ID' ? id : h === '생성일시' ? now : h === '상태' ? '생성됨' : (v[h] === undefined ? '' : String(v[h])));
+      const at = p.getLastRow() + 1;
+      const rg = p.getRange(at, 1, 1, row.length);
+      rg.setNumberFormat('@');            // '='로 시작하는 글이 수식이 되지 않게
+      rg.setValues([row]);
+      return { ID: id };
+    }
+    case 'fieldDone': {
+      const f = mustSheet_(ss, TAB.field);
+      let i = findRow_(f, 1, r.분야ID);
+      if (i < 0) i = findRow_(f, 2, r.분야);
+      if (i < 0) throw new Error('분야를 찾을 수 없어요: ' + (r.분야ID || r.분야));
+      const cur = f.getRange(i, 6, 1, 3).getValues()[0];
+      const recent = [String(r.세부주제 || '')].concat(String(cur[2] || '').split(';')).map(t => t.trim()).filter(Boolean);
+      const uniq = recent.filter((t, k) => recent.indexOf(t) === k).slice(0, 5);
+      f.getRange(i, 6, 1, 3).setNumberFormat('@').setValues([[String((parseInt(cur[0], 10) || 0) + 1), now, uniq.join(';')]]);
+      return { 완료: true };
+    }
+    case 'addLog': {
+      const l = mustSheet_(ss, TAB.log);
+      const row = [now, nv(r.실행방식), nv(r.요청수), nv(r.성공수), nv(r.분야), nv(r.제목), nv(r.평균점수), nv(r.오류 || '없음')];
+      const rg = l.getRange(l.getLastRow() + 1, 1, 1, row.length);
+      rg.setNumberFormat('@'); rg.setValues([row]);
+      return { 완료: true };
+    }
+    case 'daily': {
+      const today = now.slice(0, 10);
+      const items = listPackages_('', '', 200).items.filter(m => m.time.slice(0, 10) === today);
+      const by = (k) => items.reduce((o, m) => (o[m[k]] = (o[m[k]] || 0) + 1, o), {});
+      const sc = items.map(m => parseFloat(m.score)).filter(x => !isNaN(x));
+      const logs = rows_(ss.getSheetByName(TAB.log), 8).filter(x => fmt_(x[0]).slice(0, 10) === today)
+        .map(x => ({ 실행일시: fmt_(x[0]), 실행방식: String(x[1]), 성공수: String(x[3]), 오류: String(x[7] || '없음') }));
+      return { 날짜: today, 총개수: items.length, 분야별: by('field'), 실행방식별: by('via'),
+        평균품질: sc.length ? Math.round(sc.reduce((a, b) => a + b, 0) / sc.length * 10) / 10 : null,
+        생성됨아닌행: items.filter(m => m.state !== '생성됨').length,
+        목록: items.map(m => ({ ID: m.id, 제목: m.title, 품질점수: m.score })), 실행기록: logs };
+    }
+    case 'recent':
+      return { 목록: listPackages_('', r.분야 || '', 5).items.map(m => ({ ID: m.id, 제목: m.title, 품질점수: m.score, 생성일시: m.time })) };
+    case 'package':
+      return getPackage_(r.ID);
+    default:
+      throw new Error('알 수 없는 op: ' + r.op);
+  }
+}
+
+/* ---------- 즉시 실행 ----------
+ * 스크립트 속성 KICK_URL(Copilot Studio 「프롬프트 머신 즉시 실행 (HTTP)」 워크플로 주소)이 있으면
+ * AUTO를 누르거나 수동 요청을 넣을 때 바로 [틱]을 보낸다.
+ * - 이미 「생성중」이면 부르지 않는다(중복 생성 방지).
+ * - 2분 안에 다시 부르지 않는다.
+ */
+function kick_(ss) {
+  const props = PropertiesService.getScriptProperties();
+  const url = props.getProperty('KICK_URL');
+  if (!url) return;
+  const st = String(mustSheet_(ss, TAB.set).getRange('B2').getValue());
+  if (st === '생성중') return;
+  const last = parseInt(props.getProperty('KICK_AT') || '0', 10);
+  if (Date.now() - last < 2 * 60 * 1000) return;
+  props.setProperty('KICK_AT', String(Date.now()));
+  try {
+    UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', payload: '{}', muteHttpExceptions: true });
+  } catch (e) { Logger.log('즉시 실행 호출 실패: ' + e); }
+}
+
+/** 즉시 실행 주소를 넣을 때: 아래 따옴표 안에 주소를 붙여 넣고 이 함수만 실행한 뒤, 주소를 다시 지운다 */
+function setKickUrl() {
+  const url = '';
+  if (!url) throw new Error('url 값을 넣고 실행하세요');
+  PropertiesService.getScriptProperties().setProperty('KICK_URL', url);
+  Logger.log('즉시 실행 주소를 저장했어요.');
 }
 
 /* ---------- 도우미 ---------- */
