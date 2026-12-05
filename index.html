@@ -271,7 +271,7 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);padding
           <dt>동기화</dt><dd id="kvSync">-</dd>
         </dl>
       </div>
-      <div class="stale" id="stale"><span>20분 넘게 "생성중"에 멈춰 있어요. 에이전트가 중간에 끊겼을 수 있어요.</span><button class="btn mag" id="resetBtn">상태 초기화</button></div>
+      <div class="stale" id="stale"><span>30분 넘게 "생성중"에 멈춰 있어요. 에이전트가 중간에 끊겼을 수 있어요.</span><button class="btn mag" id="resetBtn">상태 초기화</button></div>
     </section>
 
     <section class="panel mag c-ctrl">
@@ -511,7 +511,7 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);padding
     const st = s.settings || {}, auto = st.mode === '자동', working = st.status === '생성중';
     $('mAuto').classList.toggle('act', auto); $('mStop').classList.toggle('act', !auto);
     [...$('batchSeg').children].forEach(b => b.classList.toggle('act', +b.dataset.v === +st.batch));
-    const mins = working && st.started ? (Date.now() - parseKst(st.started)) / 60000 : 0, stale = working && mins > 20;
+    const mins = working && st.started ? (Date.now() - parseKst(st.started)) / 60000 : 0, stale = working && mins > 30;
     const ring = $('ring'); ring.classList.toggle('off', !auto && !working); ring.classList.toggle('run', working && !stale);
     const color = working ? (stale ? 'var(--mag)' : 'var(--yel)') : auto ? 'var(--grn)' : 'var(--mag)';
     $('stTxt').textContent = working ? (stale ? 'NO RESP' : 'RUNNING') : auto ? 'ONLINE' : 'OFFLINE';
