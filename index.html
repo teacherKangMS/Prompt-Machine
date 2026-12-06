@@ -196,6 +196,19 @@ select{background:#05050a;border:1px solid var(--line);color:var(--txt);padding:
 .vbody{position:relative;background:#05050a;border:1px solid var(--line);border-top:0}
 .vbody pre{white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:13px;line-height:1.7;padding:16px;max-height:52vh;overflow:auto;color:#dcdcff}
 .vbody pre.kr{font-family:var(--kr);font-size:14px}
+.doc{font-family:var(--kr);font-size:14px;line-height:1.75;padding:6px 20px 18px;max-height:52vh;overflow:auto;color:#dcdcff}
+.doc h3{font-size:15px;color:var(--cyan);margin:18px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.doc h3:first-child{margin-top:12px}
+.doc p{margin:6px 0}.doc ul,.doc ol{margin:6px 0 6px 20px;padding:0}.doc li{margin:3px 0}
+.doc b{color:#fff}
+.doc table{border-collapse:collapse;width:100%;margin:8px 0;font-size:13px}
+.doc th,.doc td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.doc th{background:rgba(0,240,255,.06);color:var(--cyan);font-weight:600}
+.doc .glance{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;background:rgba(0,240,255,.04);border:1px solid var(--line);padding:12px 14px;margin:10px 0}
+.doc .glance dt{color:var(--cyan);font-weight:600}.doc .glance dd{margin:0}
+.doc .prev{white-space:pre-wrap;background:#0b0b16;border:1px dashed var(--line);padding:12px 14px;margin-top:8px}
+.doc .note{font-size:12px;color:var(--dim);margin-top:10px}
+#colBtn.act{color:var(--yel);border-color:var(--yel);box-shadow:0 0 10px rgba(255,214,0,.25)}
 .vact{display:flex;gap:8px;justify-content:space-between;margin-top:12px;flex-wrap:wrap}
 .vact .l,.vact .r{display:flex;gap:8px;flex-wrap:wrap}
 .pill{cursor:pointer;background:transparent;border:1px solid var(--line);color:var(--dim);font-size:12px;padding:6px 10px}
@@ -311,6 +324,7 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);padding
       <div class="tools">
         <div class="search"><input id="q" placeholder="제목·세부주제·ID 검색  ( / )" autocomplete="off"></div>
         <select id="fFilter"><option value="">모든 분야</option></select>
+        <button class="btn" id="colBtn" title="심사 8점 이상이거나 「사용함」으로 표시한 패키지만 모아 봐요">★ 추천</button>
       </div>
       <div class="pl" id="plist"></div>
     </section>
@@ -368,7 +382,7 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);padding
   </div>
   <div class="vsum" id="vSum">-</div>
   <div class="tabs" id="vTabs"></div>
-  <div class="vbody"><pre id="vPre"></pre></div>
+  <div class="vbody"><pre id="vPre"></pre><div class="doc" id="vDoc" style="display:none"></div></div>
   <div class="vact">
     <div class="l" id="vState"></div>
     <div class="r">
@@ -421,7 +435,7 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);padding
     del(k) { try { localStorage.removeItem('pm_' + k); } catch (e) {} }
   };
   const cfg = { url: store.get('url', ''), pass: store.get('pass', ''), chat: store.get('chat', ''), poll: +store.get('poll', 15) || 15, notif: store.get('notif', '0') === '1' };
-  let state = null, timer = null, manCount = 1, busy = false, knownIds = null, chatLoaded = '', view = null, vTab = 0, archQ = '', archF = '', archItems = null;
+  let state = null, timer = null, manCount = 1, busy = false, knownIds = null, chatLoaded = '', view = null, vTab = 0, archQ = '', archF = '', archItems = null, colOn = false;
 
   const p2 = n => String(n).padStart(2, '0');
   const nowStr = () => { const d = new Date(); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
@@ -471,6 +485,7 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);padding
   };
   function demoApi(action, b) {
     const s = demo, f = id => s.fields.find(x => x.id === id);
+    if (action === 'collection') return { ok: true, items: s.recent.slice(0, 3).map(r => Object.assign({}, r, { judge: 8, score: 8 })), total: 3 };
     if (action === 'packages') {
       const kw = (b.q || '').toLowerCase();
       return { ok: true, items: s.recent.filter(r => (!b.field || r.field === b.field) && (!kw || (r.title + r.topic + r.field + r.id).toLowerCase().includes(kw))), total: s.recent.length };
@@ -496,7 +511,7 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);padding
   async function api(action, body = {}) {
     if (!cfg.url) return new Promise(r => setTimeout(() => r(demoApi(action, body)), 120));
     let r;
-    if (['state', 'package', 'packages'].includes(action)) {
+    if (['state', 'package', 'packages', 'collection'].includes(action)) {
       const qs = new URLSearchParams(Object.assign({ action, t: Date.now() }, body));
       r = await fetch(cfg.url + (cfg.url.includes('?') ? '&' : '?') + qs.toString());
     } else {
@@ -574,7 +589,7 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);padding
     }).join('') || '<div class="tm">기록 없음</div>';
 
     // archive
-    if (!archQ && !archF) renderArch(s.recent || [], newIds(s.recent || [], prev));
+    if (!archQ && !archF && !colOn) renderArch(s.recent || [], newIds(s.recent || [], prev));
     renderCmds();
   }
 
@@ -594,11 +609,11 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);padding
   function renderArch(items, fresh = []) {
     archItems = items;
     $('plist').innerHTML = items.length ? items.map(r => {
-      const sc = +r.score || 0, stc = r.state === '사용함' ? 'used' : r.state === '폐기' ? 'drop' : '';
+      const jd = r.judge !== undefined && r.judge !== '', sc = +r.score || 0, stc = r.state === '사용함' ? 'used' : r.state === '폐기' ? 'drop' : '';
       return `<div class="pi ${fresh.includes(r.id) ? 'new' : ''}" data-open="${esc(r.id)}"><div><div class="tt">${esc(r.title)}${r.state && r.state !== '생성됨' ? `<span class="stt ${stc}">${esc(r.state)}</span>` : ''}</div>
-        <div class="mt">${esc(r.field)} · ${esc(r.topic)} · ${esc(r.via || '')} · ${esc(rel(r.time) || r.time)}</div></div>
-        <div class="sc ${sc >= 7 ? 'hi' : sc && sc < 6 ? 'lo' : ''}">${sc || '-'}</div></div>`;
-    }).join('') : `<div class="empty">${archQ || archF ? '조건에 맞는 패키지가 없어요' : '아직 패키지가 없어요'}</div>`;
+        <div class="mt">${r.output ? '▣ ' + esc(r.output) + ' · ' : ''}${esc(r.field)} · ${esc(r.topic)} · ${esc(r.via || '')} · ${esc(rel(r.time) || r.time)}</div></div>
+        <div class="sc ${jd ? (sc >= 8 ? 'hi' : sc < 6 ? 'lo' : '') : (sc >= 7 ? 'hi' : sc && sc < 6 ? 'lo' : '')}" title="${jd ? '심사점수 /10' : '자체 품질점수 /8'}">${jd ? (r.judge + '<small>/10</small>') : (sc || '-')}</div></div>`;
+    }).join('') : `<div class="empty">${colOn ? '아직 추천할 패키지가 없어요. 심사 8점 이상이거나 「사용함」을 누른 패키지가 여기 모여요' : archQ || archF ? '조건에 맞는 패키지가 없어요' : '아직 패키지가 없어요'}</div>`;
   }
   function renderCmds() {
     const fs = (state?.fields || []).filter(f => String(f.active).toUpperCase() === 'Y');
@@ -613,7 +628,39 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);padding
   }
 
   /* ================= VIEWER ================= */
-  const TABS = [['클로드용프롬프트', '프롬프트', 'm'], ['프로젝트지침', '프로젝트 지침', 'm'], ['스킬', '스킬', 'm'], ['커넥터도구', '커넥터·도구', 'k'], ['설명서', '설명서', 'k'], ['구현방식', '구현방식', 'k'], ['_심사', '심사·개정', 'k']];
+  const TABS = [['설명서', '한눈에·설명서', 'd'], ['미리보기', '결과 미리보기', 'p'], ['클로드용프롬프트', '프롬프트', 'm'], ['프로젝트지침', '프로젝트 지침', 'm'], ['스킬', '스킬', 'm'], ['커넥터도구', '커넥터·도구', 'k'], ['구현방식', '구현방식', 'k'], ['_심사', '심사·개정', 'k']];
+  /* 설명서·미리보기를 사람이 읽기 좋게: ## 제목, - 목록, 1. 순서, | 표 |, **굵게**. 예전 「■ 항목:」 형식도 바꿔서 보여 줌 */
+  function inl(t) { return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/【([^】]{1,40})】/g, '<b>【$1】</b>'); }
+  function oldToMd(t) {
+    if (!/■/.test(t)) return t;
+    return t.replace(/■\s*([^:：\n]{1,20})[:：]\s*/g, '\n## $1\n').replace(/^(\d+)단계\.\s*/gm, '$1. ')
+      .replace(/\s(?=[②③④⑤⑥⑦⑧⑨])/g, '\n').replace(/^([①②③④⑤⑥⑦⑧⑨])\s*/gm, '- $1 ')
+      .replace(/^(?!\s*[-|#\d])([^\n]*;[^\n]*;[^\n]*)$/gm, m => m.split(/;\s*/).filter(Boolean).map(x => '- ' + x.trim()).join('\n'));
+  }
+  function mdDoc(raw, kind) {
+    const t = String(raw || '').trim();
+    if (!t || /^해당\s*없음/.test(t)) return kind === 'p' ? '<p class="note">아직 미리보기가 없어요. 새로 만들거나 개정되는 패키지부터 가짜 자료로 뽑은 첫 결과물이 여기에 붙어요.</p>' : '<p class="note">내용 없음</p>';
+    if (kind === 'p') return '<p class="note">가짜 자료(학생 A·B 같은 기호)로 첫 요청을 돌렸을 때 나올 결과물이에요. 실제 학생 정보는 들어 있지 않아요.</p><div class="prev">' + inl(t) + '</div>';
+    const L = oldToMd(t).split('\n'); let h = '', list = null, tbl = null, glance = false;
+    const close = () => { if (list) { h += `</${list}>`; list = null; } if (tbl) { h += '</table>'; tbl = null; } if (glance) { h += '</dl>'; glance = false; } };
+    for (const ln0 of L) {
+      const ln = ln0.trim();
+      if (!ln) { close(); continue; }
+      let m;
+      if ((m = ln.match(/^#{1,4}\s*(.+)$/))) { close(); h += `<h3>${inl(m[1])}</h3>`; if (/한눈에/.test(m[1])) { h += '<dl class="glance">'; glance = true; } continue; }
+      if (glance && (m = ln.match(/^-\s*([^:：]{1,12})[:：]\s*(.+)$/))) { h += `<dt>${inl(m[1])}</dt><dd>${inl(m[2])}</dd>`; continue; }
+      if (/^\|/.test(ln)) {
+        const cells = ln.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+        if (cells.every(c => /^:?-{2,}:?$/.test(c))) continue;
+        if (!tbl) { close(); h += '<table>'; tbl = 'h'; h += '<tr>' + cells.map(c => `<th>${inl(c)}</th>`).join('') + '</tr>'; tbl = 'b'; continue; }
+        h += '<tr>' + cells.map(c => `<td>${inl(c)}</td>`).join('') + '</tr>'; continue;
+      }
+      if ((m = ln.match(/^[-•·]\s+(.+)$/))) { if (list !== 'ul') { close(); h += '<ul>'; list = 'ul'; } h += `<li>${inl(m[1])}</li>`; continue; }
+      if ((m = ln.match(/^\d+[.)]\s+(.+)$/))) { if (list !== 'ol') { close(); h += '<ol>'; list = 'ol'; } h += `<li>${inl(m[1])}</li>`; continue; }
+      close(); h += `<p>${inl(ln)}</p>`;
+    }
+    close(); return h;
+  }
   async function openPkg(id) {
     openModal('mView'); $('vTitle').textContent = '불러오는 중…'; $('vPre').textContent = ''; $('vSum').textContent = ''; $('vTabs').innerHTML = '';
     try { const j = await api('package', { id }); view = j.pkg; vTab = 0; drawView(); }
@@ -625,7 +672,7 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);padding
       [`심사점수: ${js === null ? '재심사 대기' : js + ' / 10'}   (자체 품질점수 ${sc || '-'} / 8)`, `결과유형: ${p['결과유형'] || '-'}`, `감점사유: ${p['감점사유'] || '없음'}`, `교훈: ${p['교훈'] || '-'}`, `심사일시: ${p['심사일시'] || '-'}`,
        '', `개정 ${p['개정차수'] || 0}회`, p['개정기록'] || ''].join('\n');
     $('vId').textContent = p.ID; $('vTitle').textContent = p['제목'] || '(제목 없음)';
-    $('vMeta').textContent = [p['분야'], p['세부주제'], p['생성일시'], p['실행방식']].filter(Boolean).join(' · ');
+    $('vMeta').textContent = [p['결과물'] ? '결과물: ' + p['결과물'] : '', p['분야'], p['세부주제'], p['생성일시'], p['실행방식']].filter(Boolean).join(' · ');
     if (js !== null) { $('vScore').textContent = js + '/10'; $('vScore').title = '다른 모델의 엄격 심사점수'; $('vScore').className = 'sc ' + (js >= 8 ? 'hi' : js < 6 ? 'lo' : ''); }
     else { $('vScore').textContent = sc ? sc + '/8' : '-'; $('vScore').title = '자체 품질점수(심사 전)'; $('vScore').className = 'sc ' + (sc >= 7 ? 'hi' : sc && sc < 6 ? 'lo' : ''); }
     if (+p['개정차수'] > 0) $('vMeta').textContent += ' · 개정 ' + p['개정차수'] + '회';
@@ -634,6 +681,9 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);padding
       return `<button class="tab ${i === vTab ? 'act' : ''} ${na ? 'na' : ''}" data-tab="${i}">${esc(t[1])}</button>`; }).join('');
     const t = TABS[vTab], txt = String(p[t[0]] || '내용 없음');
     $('vPre').textContent = txt; $('vPre').className = t[2] === 'k' ? 'kr' : '';
+    const isDoc = t[2] === 'd' || t[2] === 'p';
+    $('vPre').style.display = isDoc ? 'none' : ''; $('vDoc').style.display = isDoc ? '' : 'none';
+    if (isDoc) $('vDoc').innerHTML = mdDoc(p[t[0]], t[2]);
     $('vSkill').style.display = /^---[\s\S]*?name:/.test(String(p['스킬'] || '').trim()) ? '' : 'none';
     const states = ['생성됨', '사용함', '폐기'];
     $('vState').innerHTML = states.map((s, i) => `<button class="pill s${i} ${p['상태'] === s ? 'act' : ''}" data-st="${s}">${s}</button>`).join('')
@@ -702,11 +752,18 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);padding
   let qTimer = null;
   const searchArch = async () => {
     archQ = $('q').value.trim(); archF = $('fFilter').value;
+    if (colOn) {
+      try { const j = await api('collection', { limit: 200 }); const kw = archQ.toLowerCase();
+        renderArch((j.items || []).filter(r => (!archF || r.field === archF) && (!kw || (r.title + ' ' + r.topic + ' ' + r.field + ' ' + r.id).toLowerCase().includes(kw)))); }
+      catch (e) { toast(e.message, 'err'); }
+      return;
+    }
     if (!archQ && !archF) { renderArch(state?.recent || []); return; }
     try { const j = await api('packages', { q: archQ, field: archF, limit: 60 }); renderArch(j.items || []); } catch (e) { toast(e.message, 'err'); }
   };
   $('q').oninput = () => { clearTimeout(qTimer); qTimer = setTimeout(searchArch, 350); };
   $('fFilter').onchange = searchArch;
+  $('colBtn').onclick = () => { colOn = !colOn; $('colBtn').classList.toggle('act', colOn); toast(colOn ? '★ 추천 컬렉션: 심사 8점 이상이거나 「사용함」인 패키지' : '전체 보기'); searchArch(); };
   $('vTabs').onclick = e => { const t = e.target.closest('[data-tab]'); if (t) { vTab = +t.dataset.tab; drawView(); } };
   $('vCopy').onclick = () => copy($('vPre').textContent, `「${TABS[vTab][1]}」 복사했어요`);
   $('vSkill').onclick = () => download('SKILL.md', String(view['스킬'] || ''));
@@ -778,7 +835,7 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);padding
     }
     const b = e.target.closest('[data-st]'); if (!b || !view) return;
     if (cfg.url && !cfg.pass) { toast('설정에서 관리 암호를 먼저 넣어 주세요', 'err'); return; }
-    try { const j = await api('setPkgState', { id: view.ID, state: b.dataset.st }); view = j.pkg; drawView(); toast(`상태: ${b.dataset.st}`); load(true); if (archQ || archF) searchArch(); }
+    try { const j = await api('setPkgState', { id: view.ID, state: b.dataset.st }); view = j.pkg; drawView(); toast(`상태: ${b.dataset.st}`); load(true); if (archQ || archF || colOn) searchArch(); }
     catch (x) { toast(x.message, 'err'); }
   };
 
@@ -814,7 +871,7 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);padding
   };
   $('setClear').onclick = () => { ['url', 'pass', 'chat'].forEach(store.del); cfg.url = cfg.pass = cfg.chat = ''; chatLoaded = ''; knownIds = null; closeModal('mSet'); $('demo').classList.add('on'); load(); toast('연결을 지웠어요'); };
   $('helpBtn').onclick = () => openModal('mHelp');
-  $('refreshBtn').onclick = () => { load(); if (archQ || archF) searchArch(); toast('새로고침'); };
+  $('refreshBtn').onclick = () => { load(); if (archQ || archF || colOn) searchArch(); toast('새로고침'); };
 
   // chat
   function openChat() {
