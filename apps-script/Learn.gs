@@ -14,7 +14,9 @@ const LEARN = {
   maxRevise: 2,                    // 한 패키지 최대 개정 횟수
   reviseBelow: 8,                  // 심사점수가 이 값 미만이면 개정 후보(7점도 다듬어 8점 이상으로)
   minN: 3, exclude: 5.5, caution: 6.5, good: 8,
-  retestDays: 30
+  retestDays: 30,
+  revisePaused: true,              // v4: 새 글이 괜찮아질 때까지 개정을 멈춘다(선생님 확인 후 false)
+  lessonsN: 3                      // v4: learn 에 싣는 교훈 수
 };
 
 /* 패키지 탭 오른쪽에 학습 칸을 보장하고 {이름: 열번호} 를 돌려준다 */
@@ -60,8 +62,8 @@ function learnAgent_(ss, r, now, nv) {
         규칙: '금지규칙은 지침과 같은 무게로 따른다(출처가 선생님 지적인 규칙이 가장 우선). 커넥터는 커넥터목록에서 업무에 맞는 것을 고른다. 판정이 "제외"인 분야·결과유형 조합은 고르지 않는다. "주의"는 교훈을 반영할 때만 고른다. "재시험"은 한 번 다시 시도해도 된다. 교훈은 이번 생성에 반드시 반영한다.',
         판정: L.table.filter(x => x.판정 !== '보통' || x.횟수 >= LEARN.minN).slice(0, 30),
         자주나온감점: L.tags.slice(0, 8),
-        교훈: L.lessons.slice(0, 10),
-        잘된점: L.goods.slice(0, 5),
+        교훈: L.lessons.slice(0, LEARN.lessonsN),
+        잘된점: L.goods.slice(0, 2),
         심사대기: L.unjudged, 개정후보: L.reviseCount,
         ...(typeof guardForLearn_ === 'function' ? guardForLearn_(ss) : {})   // 금지규칙·커넥터목록 (Guard.gs)
       };
@@ -75,6 +77,7 @@ function learnAgent_(ss, r, now, nv) {
       if (newUnjudged.length) { const x = newUnjudged[0]; return { 종류: '심사', ID: x.id, 제목: x.title }; }
       const rev = live.filter(x => x.era && x.score !== null && x.score < LEARN.reviseBelow && x.rev < LEARN.maxRevise)
         .sort((a, b) => a.score - b.score);
+      if (LEARN.revisePaused) return { 종류: '없음', 안내: '개정은 잠시 멈춤(v4). 심사만 한다' };
       if (rev.length) { const x = rev[0]; return { 종류: '개정', ID: x.id, 제목: x.title, 심사점수: x.score, 감점사유: x.tags, 교훈: x.lesson, 개정차수: x.rev }; }
       const old = live.filter(x => !x.era && x.rev === 0);
       if (old.length) { const x = old[0]; return { 종류: '개정', ID: x.id, 제목: x.title, 심사점수: x.score, 감점사유: x.tags || '이전 지침(v3 이전) 결과물: 규모·현장성 미달', 교훈: '', 개정차수: 0, 이전지침: true }; }

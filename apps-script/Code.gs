@@ -368,6 +368,10 @@ function agent_(ss, r) {
       return reviewSave_(ss, r, now);
     case 'setText':
       return plusSetText_(ss, r, now);   // 읽히는 문장 (Plus.gs v2.9)
+    case 'setFieldTopics':
+      return plusFieldTopics_(ss, r);   // v4 (Plus.gs)
+    case 'colorV4':
+      return plusColorV4_(ss, r);
     default:
       return learnAgent_(ss, r, now, nv);   // 심사·학습노트·개정 (Learn.gs)
   }

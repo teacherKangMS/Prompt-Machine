@@ -304,3 +304,43 @@ function plusSetText_(ss, r, now) {
   });
   return out;
 }
+
+/* ======================================================================
+ * v4 (강민수 요청서 12/6)
+ * - setFieldTopics: 분야 탭의 세부주제후보를 바꾼다. {op:'setFieldTopics', items:[{분야ID, 세부주제후보}]}
+ * - colorV4: 이 시각 뒤에 만든 패키지 행을 채도 낮은 초록 두 톤으로 번갈아 칠하는 조건부 서식을 맨 앞에 넣는다(한 번만).
+ * ==================================================================== */
+const V4 = { green: ['#DCE6DA', '#EAF0E7'] };
+
+function plusFieldTopics_(ss, r) {
+  const f = mustSheet_(ss, TAB.field);
+  const out = { 반영: [], 없음: [] };
+  (r.items || []).forEach(it => {
+    const i = findRow_(f, 1, it.분야ID);
+    if (i < 0) { out.없음.push(it.분야ID); return; }
+    f.getRange(i, 3).setNumberFormat('@').setValue(String(it.세부주제후보 || ''));
+    out.반영.push(it.분야ID);
+  });
+  return out;
+}
+
+function plusColorV4_(ss, r) {
+  const pr = PropertiesService.getScriptProperties();
+  if (pr.getProperty('V4_SINCE') && !r.다시) return { 완료: true, 기준: pr.getProperty('V4_SINCE'), 이미: true };
+  const since = String(r.기준 || ('P-' + Utilities.formatDate(new Date(), TZ, 'yyMMdd-HHmmss')));
+  const p = mustSheet_(ss, TAB.pkg);
+  const last = p.getRange(1, Math.max(p.getLastColumn(), 26)).getA1Notation().replace(/\d+/g, '');
+  const rng = [p.getRange('A2:' + last + '3000')];
+  const f = even => `=AND($A2>="${since}",${even ? 'ISEVEN' : 'ISODD'}(ROW()))`;
+  const old = p.getConditionalFormatRules().filter(x => {
+    const c = x.getBooleanCondition && x.getBooleanCondition();
+    const v = c ? String(c.getCriteriaValues()[0] || '') : '';
+    return v.indexOf('$A2>="P-') < 0;   // 예전에 넣은 v4 규칙은 빼고 다시 넣는다
+  });
+  p.setConditionalFormatRules([
+    SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(f(true)).setBackground(V4.green[0]).setFontColor('#000000').setRanges(rng).build(),
+    SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(f(false)).setBackground(V4.green[1]).setFontColor('#000000').setRanges(rng).build()
+  ].concat(old));
+  pr.setProperty('V4_SINCE', since);
+  return { 완료: true, 기준: since };
+}
