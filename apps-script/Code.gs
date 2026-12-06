@@ -7,7 +7,7 @@
 
 const PASSCODE = '1234';          // ← 대시보드에서 쓸 관리 암호로 바꾸세요 (setupMachine 실행 때 저장됨)
 const TZ = 'Asia/Seoul';
-const VERSION = '2.2';
+const VERSION = '2.3';
 
 const TAB = { field: '분야', pkg: '패키지', log: '실행기록', set: '설정', req: '요청' };
 const SET_HEAD = ['머신모드', '현재상태', '현재작업', '작업시작', '마지막실행', '회차개수'];
@@ -329,7 +329,7 @@ function agent_(ss, r) {
     case 'package':
       return getPackage_(r.ID);
     default:
-      throw new Error('알 수 없는 op: ' + r.op);
+      return learnAgent_(ss, r, now, nv);   // 심사·학습노트·개정 (Learn.gs)
   }
 }
 
