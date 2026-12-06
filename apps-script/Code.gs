@@ -7,7 +7,7 @@
 
 const PASSCODE = '1234';          // ← 대시보드에서 쓸 관리 암호로 바꾸세요 (setupMachine 실행 때 저장됨)
 const TZ = 'Asia/Seoul';
-const VERSION = '2.5';
+const VERSION = '2.6';
 
 const TAB = { field: '분야', pkg: '패키지', log: '실행기록', set: '설정', req: '요청' };
 const SET_HEAD = ['머신모드', '현재상태', '현재작업', '작업시작', '마지막실행', '회차개수'];
@@ -52,6 +52,7 @@ function doGet(e) {
   try {
     const p = (e && e.parameter) || {};
     if (p.action === 'package') return json_(Object.assign({ ok: true }, { pkg: getPackage_(p.id) }));
+    if (p.action === 'board') return json_(Object.assign({ ok: true }, board_(p.limit), { state: state_() }));   // 현황판 (Plus.gs)
     if (p.action === 'collection') return json_(Object.assign({ ok: true }, collection_(p.limit)));   // 추천 컬렉션 (Plus.gs)
     if (p.action === 'packages') return json_(Object.assign({ ok: true }, listPackages_(p.q, p.field, p.limit)));
     return json_(Object.assign({ ok: true }, state_()));
@@ -73,7 +74,7 @@ function doPost(e) {
       const req = typeof b.req === 'string' ? JSON.parse(b.req || '{}') : (b.req || {});
       const out = agent_(SpreadsheetApp.getActiveSpreadsheet(), req);
       SpreadsheetApp.flush();
-      if (['savePackage', 'revisePackage', 'judge'].indexOf(req.op) >= 0) overviewSafe_(SpreadsheetApp.getActiveSpreadsheet());   // 「한눈에」 탭 (Overview.gs)
+      if (['savePackage', 'revisePackage', 'judge', 'triage'].indexOf(req.op) >= 0) overviewSafe_(SpreadsheetApp.getActiveSpreadsheet());   // 「한눈에」 탭 (Overview.gs)
       return json_({ ok: true, result: out });
     }
     lock.waitLock(10000);
@@ -346,6 +347,8 @@ function agent_(ss, r) {
       return { 목록: listPackages_('', r.분야 || '', 5).items.map(m => ({ ID: m.id, 제목: m.title, 품질점수: m.score, 생성일시: m.time })) };
     case 'package':
       return getPackage_(r.ID);
+    case 'triage':
+      return plusTriage_(ss, r);   // 정리 제안 (Plus.gs)
     default:
       return learnAgent_(ss, r, now, nv);   // 심사·학습노트·개정 (Learn.gs)
   }

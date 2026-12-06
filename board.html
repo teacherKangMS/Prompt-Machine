@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07070d">
+<title>PROMPT//MACHINE · 현황판</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2307070d'/%3E%3Cpath d='M14 46 L30 18 L34 18 L50 46' stroke='%2300f0ff' stroke-width='5' fill='none'/%3E%3Ccircle cx='32' cy='38' r='5' fill='%23ff2a6d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07070d;--panel:#0d0d18;--panel2:#121224;--line:#23234a;--line2:#33336a;
+  --cyan:#00f0ff;--mag:#ff2a6d;--yel:#f9f002;--grn:#39ff88;--dim:#7a7aa8;--txt:#e6e6ff;
+  --k-자료:#00f0ff;--k-진행:#ff2a6d;--k-설계:#f9f002;--k-업무:#39ff88;--k-모음:#b78cff;--k-분석:#ff9f43;--k-없음:#7a7aa8;
+  --mono:'Share Tech Mono','Noto Sans KR',monospace;--disp:'Orbitron','Noto Sans KR',sans-serif;--kr:'Noto Sans KR',sans-serif;
+  --cut:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:var(--kr);min-height:100%}
+body{background-image:linear-gradient(rgba(0,240,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.035) 1px,transparent 1px),radial-gradient(ellipse at 10% -10%,rgba(255,42,109,.18),transparent 55%),radial-gradient(ellipse at 100% 0%,rgba(0,240,255,.14),transparent 50%);background-size:40px 40px,40px 40px,100% 100%,100% 100%;background-attachment:fixed}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:#05050a}::-webkit-scrollbar-thumb{background:var(--line2)}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--cyan)}
+.wrap{max-width:1440px;margin:0 auto;padding:22px 20px 80px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px}
+.logo{font-family:var(--disp);font-weight:900;font-size:clamp(20px,2.8vw,32px);letter-spacing:.08em;color:#fff}
+.logo b{color:var(--cyan);text-shadow:0 0 12px var(--cyan)}.logo i{font-style:normal;color:var(--mag);text-shadow:0 0 12px var(--mag)}
+.sub{font-family:var(--mono);color:var(--dim);font-size:12px;letter-spacing:.2em;margin-top:4px}
+.sub b{color:var(--yel);font-weight:400}
+.hr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{font-family:var(--mono);font-size:12px;border:1px solid var(--line);padding:6px 10px;display:flex;gap:8px;align-items:center;background:rgba(13,13,24,.7)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim);box-shadow:0 0 8px currentColor}
+.btn{cursor:pointer;background:transparent;border:1px solid var(--line2);color:var(--txt);padding:6px 12px;font-family:var(--mono);font-size:12px;text-decoration:none}
+.btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.live{display:flex;gap:10px;align-items:center;margin:16px 0 6px;padding:10px 14px;border:1px solid var(--line);background:linear-gradient(90deg,rgba(255,42,109,.08),transparent);font-size:13px}
+.live .lbl{font-family:var(--disp);font-size:11px;letter-spacing:.2em;color:var(--mag)}
+.live.on .lbl::before{content:"● ";animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:12px 0}
+.st{border:1px solid var(--line);background:var(--panel);padding:12px 14px;clip-path:var(--cut)}
+.st .n{font-family:var(--disp);font-size:26px;font-weight:700;color:#fff}
+.st .l{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.1em;margin-top:2px}
+.st.c .n{color:var(--cyan)}.st.y .n{color:var(--yel)}.st.m .n{color:var(--mag)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.kchip{cursor:pointer;border:1px solid var(--line);background:transparent;padding:6px 12px;font-size:13px;display:flex;gap:6px;align-items:center}
+.kchip .c{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.kchip.act{border-color:var(--kc,var(--cyan));color:var(--kc,var(--cyan));box-shadow:0 0 10px color-mix(in srgb,var(--kc,var(--cyan)) 30%,transparent)}
+.kchip i{width:8px;height:8px;background:var(--kc);display:inline-block}
+.tools input,.tools select{background:#05050a;border:1px solid var(--line);padding:7px 10px;font-size:13px}
+.tools input{flex:1;min-width:180px}
+.tools .sp{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{position:relative;cursor:pointer;border:1px solid var(--line);background:var(--panel);padding:14px 14px 12px;clip-path:var(--cut);transition:.15s;display:flex;flex-direction:column;gap:8px;min-height:190px}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--kc,var(--dim))}
+.card:hover{border-color:var(--kc,var(--cyan));transform:translateY(-2px);background:var(--panel2)}
+.card.new{animation:glow 5s ease-out}
+@keyframes glow{0%{box-shadow:0 0 0 2px var(--yel),0 0 24px var(--yel)}100%{box-shadow:none}}
+.card .top{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:11px;color:var(--dim)}
+.kb{color:var(--kc);border:1px solid var(--kc);padding:1px 6px;font-family:var(--kr);font-size:11px;white-space:nowrap}
+.card h3{font-size:16px;line-height:1.4;color:#fff}
+.card .out{font-size:12px;color:var(--kc,var(--txt));opacity:.95}
+.card .sum{font-size:13px;color:#b8b8e0;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .bot{margin-top:auto;display:flex;gap:10px;align-items:center;font-family:var(--mono);font-size:11px;color:var(--dim)}
+.sc{font-family:var(--disp);font-weight:700;font-size:13px;color:#fff;border:1px solid var(--line2);padding:2px 7px}
+.sc.hi{color:var(--grn);border-color:var(--grn)}.sc.lo{color:var(--mag);border-color:var(--mag)}
+.tag{border:1px solid var(--line);padding:1px 6px}
+
+.tri{font-size:11px;padding:1px 6px;border:1px solid}.tri.t0{color:#ff5c5c;border-color:#ff5c5c}.tri.t1{color:#ffb347;border-color:#ffb347}.tri.t2{color:var(--grn);border-color:var(--grn)}
+.why{border-left:3px solid #ffb347;background:#14100a;padding:10px 14px;font-size:13px;line-height:1.6;margin-top:14px}
+.tag.used{color:var(--grn);border-color:var(--grn)}.tag.drop{color:var(--dim)}.tag.pv{color:var(--yel);border-color:rgba(249,240,2,.5)}
+.empty{grid-column:1/-1;text-align:center;color:var(--dim);padding:60px;font-family:var(--mono)}
+.more{display:block;margin:18px auto 0}
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(3,3,8,.82);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 16px}
+.modal.on{display:flex}
+.panel{width:min(1180px,100%);background:var(--panel);border:1px solid var(--line2);clip-path:var(--cut);padding:22px 24px 24px;position:relative}
+.ph{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.ph .id{font-family:var(--mono);font-size:12px;color:var(--mag)}
+.ph h2{font-size:24px;margin:4px 0 8px;color:#fff}
+.ph .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-family:var(--mono);font-size:12px;color:var(--dim)}
+.x{cursor:pointer;background:transparent;border:1px solid var(--line2);width:34px;height:34px}
+.x:hover{border-color:var(--mag);color:var(--mag)}
+.sec{margin-top:18px}
+.sh{font-family:var(--disp);font-size:11px;letter-spacing:.22em;color:var(--dim);margin-bottom:8px;display:flex;gap:10px;align-items:center}
+.sh::after{content:"";flex:1;height:1px;background:var(--line)}
+.sh b{color:var(--txt);font-family:var(--kr);letter-spacing:0;font-size:13px}
+.duo{display:grid;grid-template-columns:1.3fr 1fr;gap:12px}
+.box{border:1px solid var(--line);background:#09091280;padding:14px 16px;line-height:1.7;font-size:14px}
+.box .k{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.15em;margin-bottom:6px}
+.box.goal{border-left:3px solid var(--cyan)}.box.res{border-left:3px solid var(--kc,var(--yel))}
+.gl{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;font-size:13px;margin-top:8px}
+.gl dt{color:var(--cyan)}.gl dd{color:#cfcff5}
+.mats{display:flex;flex-wrap:wrap;gap:8px}
+.mat{border:1px solid var(--line2);background:#0b0b18;padding:8px 10px;font-size:13px;max-width:100%}
+.mat b{color:var(--yel);font-weight:500}
+.mat small{display:block;color:var(--dim);font-size:11px;margin-top:3px}
+.mat .use{font-family:var(--mono);font-size:10px;color:var(--cyan);margin-left:6px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px 26px;counter-reset:s}
+.step{position:relative;border:1px solid var(--line2);background:var(--panel2);padding:14px 14px 12px;display:flex;flex-direction:column;gap:8px}
+.step:not(:last-child)::after{content:"▶";position:absolute;right:-20px;top:22px;color:var(--kc,var(--cyan));font-size:12px;text-shadow:0 0 8px var(--kc,var(--cyan))}
+.step .no{font-family:var(--disp);font-weight:900;font-size:20px;color:var(--kc,var(--cyan))}
+.step h4{font-size:15px;color:#fff;line-height:1.4}
+.step .when{font-size:12px;color:var(--yel)}
+.step .row{font-size:12.5px;line-height:1.6;color:#c4c4ea}
+.step .row em{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.12em;display:block}
+.step .ins{display:flex;flex-wrap:wrap;gap:4px}
+.step .ins span{font-size:11px;border:1px solid rgba(249,240,2,.4);color:var(--yel);padding:1px 6px}
+.step .cp{margin-top:auto;align-self:flex-start}
+.files{display:flex;flex-wrap:wrap;gap:6px}
+.files span{font-family:var(--mono);font-size:12px;border:1px dashed var(--line2);padding:4px 8px;color:#cfcff5}
+.prev{white-space:pre-wrap;background:#06060d;border:1px dashed var(--line2);padding:14px 16px;font-size:13px;line-height:1.7;max-height:340px;overflow:auto}
+.note{font-size:12px;color:var(--dim)}
+.pf{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#000;border:1px solid var(--cyan);padding:10px 16px;font-size:13px;z-index:99}
+.demo{border:1px solid var(--yel);color:var(--yel);padding:8px 12px;font-size:13px;margin-top:12px;display:none}
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,1fr)}.duo{grid-template-columns:1fr}.step:not(:last-child)::after{content:"▼";right:auto;left:50%;top:auto;bottom:-18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><div class="logo">PROMPT<b>//</b><i>MACHINE</i></div><div class="sub">PRODUCTION BOARD · <b>결과물 현황판</b></div></div>
+    <div class="hr">
+      <div class="chip"><span class="dot" id="ldot"></span><span id="ltxt">연결 확인 중</span></div>
+      <a class="btn" href="./index.html">관제실 ↗</a>
+      <button class="btn" id="rf">↻ 새로고침</button>
+    </div>
+  </header>
+  <div class="demo" id="demo">데모 모드: 예시 데이터예요. 관제실 ⚙ 설정에서 웹 앱 주소를 넣으면 실제 시트와 연결돼요.</div>
+  <div class="live" id="live"><span class="lbl">NOW</span><span id="now">-</span></div>
+  <div class="stats">
+    <div class="st"><div class="n" id="sAll">-</div><div class="l">쌓인 결과물</div></div>
+    <div class="st c"><div class="n" id="sToday">-</div><div class="l">오늘 만든 것</div></div>
+    <div class="st y"><div class="n" id="sPick">-</div><div class="l">★ 추천 (8점↑·사용함)</div></div>
+    <div class="st"><div class="n" id="sAvg">-</div><div class="l">평균 심사점수 /10</div></div>
+    <div class="st m"><div class="n" id="sPrev">-</div><div class="l">미리보기 있는 것</div></div>
+  </div>
+  <div class="tools" id="kinds"></div>
+  <div class="tools">
+    <input id="q" placeholder="제목 · 주제 · 결과물 검색" autocomplete="off">
+    <select id="fd"><option value="">모든 분야</option></select>
+    <button class="kchip" id="pk" style="--kc:var(--yel)">★ 추천만</button>
+  </div>
+  <div class="tools" id="tris"></div>
+  <div class="grid" id="grid"></div>
+  <button class="btn more" id="more" style="display:none">더 보기</button>
+</div>
+
+<div class="modal" id="mv"><div class="panel" id="pv"></div></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const get = k => { try { return localStorage.getItem('pm_' + k) || ''; } catch (e) { return ''; } };
+  const URL_ = get('url');
+  const KINDS = ['자료', '진행', '설계', '업무 흐름', '모음', '분석'];
+  const KC = { '자료': 'var(--k-자료)', '진행': 'var(--k-진행)', '설계': 'var(--k-설계)', '업무 흐름': 'var(--k-업무)', '모음': 'var(--k-모음)', '분석': 'var(--k-분석)', '': 'var(--k-없음)' };
+  let items = [], kind = '', pickOnly = false, shown = 36, known = null, tri = '';
+  const TRI = ['강력 삭제 권유', '삭제 고려', '유지'], TC = t => 't' + TRI.indexOf(t);
+
+  /* ---------- 갈래 추정: 결과물 칸 "갈래 › …"가 있으면 그대로, 없으면 내용으로 짐작 ---------- */
+  function kindOf(r) {
+    const o = String(r.output || '');
+    const m = o.match(/^\s*(자료|진행|설계|업무\s*흐름|모음|분석)\s*[›>]/);
+    if (m) return m[1].replace(/\s+/g, ' ');
+    const t = (r.title + ' ' + r.topic + ' ' + r.field + ' ' + o + ' ' + r.type).toLowerCase();
+    if (/게임|방탈출|역할극|npc|챗봇|토론|모의|대화형/.test(t)) return '진행';
+    if (/수행평가|16주|학기|단원 설계|프로젝트 수업|운영안|루브릭/.test(t)) return '설계';
+    if (/은행|뱅크|모음|카드집|자료집/.test(t)) return '모음';
+    if (/분석|리포트|설문|통계|성장/.test(t)) return '분석';
+    if (/수합|공문|기안|안내|자동화|흐름|행정|체크리스트/.test(t)) return '업무 흐름';
+    if (/학습지|활동지|ppt|슬라이드|영상|웹|포스터|가정통신문/.test(t)) return '자료';
+    return '';
+  }
+  const outText = r => String(r.output || '').replace(/^\s*(자료|진행|설계|업무\s*흐름|모음|분석)\s*[›>]\s*/, '');
+  const isPick = r => r.state === '사용함' || (r.judge !== '' && +r.judge >= 8);
+  const rel = t => { const d = new Date(String(t).replace(' ', 'T') + ':00+09:00'); const m = Math.round((Date.now() - d) / 60000);
+    return isNaN(m) ? t : m < 1 ? '방금' : m < 60 ? m + '분 전' : m < 1440 ? Math.floor(m / 60) + '시간 전' : String(t).slice(5, 10); };
+  const toast = m => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); };
+
+  /* ---------- 데이터 ---------- */
+  async function api(action, p = {}) {
+    if (!URL_) return demo(action, p);
+    const qs = new URLSearchParams(Object.assign({ action, t: Date.now() }, p));
+    const r = await fetch(URL_ + (URL_.includes('?') ? '&' : '?') + qs);
+    const j = await r.json(); if (!j.ok) throw new Error(j.error || '불러오기 실패'); return j;
+  }
+  async function load() {
+    try {
+      const j = await api('board', { limit: 200 });
+      const prev = known; known = new Set(j.items.map(x => x.id));
+      items = j.items.map(x => Object.assign(x, { kind: kindOf(x), fresh: prev && !prev.has(x.id) }));
+      const s = j.state && j.state.settings || {};
+      $('ldot').style.background = URL_ ? 'var(--grn)' : 'var(--yel)'; $('ltxt').textContent = URL_ ? '시트 연결됨 · ' + (j.state?.now || '') : '데모';
+      const busy = s.status === '생성중';
+      $('live').classList.toggle('on', busy);
+      $('now').textContent = busy ? `지금 만드는 중: ${s.task || '-'}` : `대기 중 · 모드 ${s.mode || '-'} · 마지막 실행 ${s.lastRun || '-'}`;
+      draw();
+    } catch (e) { $('ldot').style.background = 'var(--mag)'; $('ltxt').textContent = '연결 실패: ' + e.message; }
+  }
+
+  function draw() {
+    const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+    const js = items.filter(r => r.judge !== '').map(r => +r.judge);
+    $('sAll').textContent = items.length; $('sToday').textContent = items.filter(r => r.time.slice(0, 10) === today).length;
+    $('sPick').textContent = items.filter(isPick).length; $('sPrev').textContent = items.filter(r => r.preview).length;
+    $('sAvg').textContent = js.length ? (js.reduce((a, b) => a + b, 0) / js.length).toFixed(1) : '-';
+    const cnt = k => items.filter(r => r.kind === k).length;
+    $('kinds').innerHTML = [['', '전체', items.length]].concat(KINDS.map(k => [k, k, cnt(k)])).concat(cnt('') ? [['?', '미분류', cnt('')]] : [])
+      .map(([k, l, n]) => `<button class="kchip ${kind === k ? 'act' : ''}" data-k="${esc(k)}" style="--kc:${k === '?' ? KC[''] : KC[k] || 'var(--cyan)'}">${k && k !== '?' ? '<i></i>' : ''}${esc(l)} <span class="c">${n}</span></button>`).join('');
+    const fds = [...new Set(items.map(r => r.field))].filter(Boolean), cur = $('fd').value;
+    $('fd').innerHTML = '<option value="">모든 분야</option>' + fds.map(f => `<option ${f === cur ? 'selected' : ''}>${esc(f)}</option>`).join('');
+    const tc = t => items.filter(r => r.triage === t).length;
+    $('tris').innerHTML = items.some(r => r.triage) ? '<span class="note" style="margin-right:4px">정리 제안</span>' + [['', '전체']].concat(TRI.map(t => [t, t])).concat([['-', '미분류']])
+      .map(([k, l]) => `<button class="kchip ${tri === k ? 'act' : ''}" data-t="${esc(k)}" style="--kc:${k === '강력 삭제 권유' ? '#ff5c5c' : k === '삭제 고려' ? '#ffb347' : k === '유지' ? 'var(--grn)' : 'var(--cyan)'}">${esc(l)} <span class="c">${k ? (k === '-' ? items.filter(r => !r.triage).length : tc(k)) : items.length}</span></button>`).join('') : '';
+    const q = $('q').value.trim().toLowerCase(), fd = $('fd').value;
+    const list = items.filter(r => (!kind || (kind === '?' ? !r.kind : r.kind === kind)) && (!fd || r.field === fd) && (!pickOnly || isPick(r)) && (!tri || (tri === '-' ? !r.triage : r.triage === tri))
+      && (!q || (r.title + r.topic + r.output + r.field + r.id).toLowerCase().includes(q)));
+    $('grid').innerHTML = list.slice(0, shown).map(r => {
+      const sc = r.judge !== '' ? `<span class="sc ${+r.judge >= 8 ? 'hi' : +r.judge < 6 ? 'lo' : ''}">${r.judge}</span>` : `<span class="tag">심사 전</span>`;
+      return `<div class="card ${r.fresh ? 'new' : ''}" data-id="${esc(r.id)}" style="--kc:${KC[r.kind] || KC['']}">
+        <div class="top"><span class="kb">${esc(r.kind || '미분류')}</span>${r.triage ? `<span class="tri ${TC(r.triage)}" title="${esc(r.why)}">${esc(r.triage)}</span>` : ''}<span>${esc(r.field)}</span></div>
+        <h3>${isPick(r) ? '<span style="color:var(--yel)">★ </span>' : ''}${esc(r.title)}</h3>
+        ${outText(r) ? `<div class="out">▣ ${esc(outText(r))}</div>` : ''}
+        <div class="sum">${esc(r.sum)}</div>
+        <div class="bot">${sc}${r.state === '사용함' ? '<span class="tag used">사용함</span>' : r.state === '폐기' ? '<span class="tag drop">폐기</span>' : ''}${r.preview ? '<span class="tag pv">미리보기</span>' : ''}${r.rev ? `<span class="tag">개정 ${r.rev}</span>` : ''}<span style="margin-left:auto">${esc(rel(r.time))}</span></div></div>`;
+    }).join('') || `<div class="empty">조건에 맞는 결과물이 없어요</div>`;
+    $('more').style.display = list.length > shown ? '' : 'none';
+  }
+
+  /* ---------- 도식: 설명서·프롬프트에서 목적·필요 자료·활동 흐름을 뽑는다 ---------- */
+  const sentences = t => String(t || '').replace(/\s+/g, ' ').split(/(?<=[.다요])\s+/).filter(Boolean);
+  function sections(md) {
+    const out = {}; let cur = '_';
+    String(md || '').split('\n').forEach(l => { const m = l.match(/^#{1,4}\s*(.+)$/); if (m) { cur = m[1].trim(); out[cur] = []; } else (out[cur] = out[cur] || []).push(l); });
+    return out;
+  }
+  const secBy = (S, re) => { const k = Object.keys(S).find(x => re.test(x)); return k ? S[k] : null; };
+  const table = lines => (lines || []).filter(l => /^\s*\|/.test(l)).map(l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim())).filter(r => !r.every(c => /^:?-{2,}:?$/.test(c)));
+  function steps(prompt) {
+    const segs = String(prompt || '').split(/(?=^\s*[①②③④⑤⑥⑦⑧⑨⑩])/m).filter(s => /^\s*[①-⑩]/.test(s));
+    return segs.map(s => {
+      const no = s.trim()[0];
+      const title = (s.match(/^\s*[①-⑩]\s*\[([^\]]+)\]/) || s.match(/^\s*[①-⑩]\s*([^\n]+)/) || [, ''])[1].trim();
+      const body = s.replace(/^\s*[①-⑩][^\n]*\n?/, '');
+      const when = (body.match(/언제\s*[:：]\s*([^.\n]+)/) || [, ''])[1].trim();
+      const ins = [...new Set((body.match(/【[^】]{1,40}】/g) || []).map(x => x.slice(1, -1).trim()))];
+      const ss = sentences(body.replace(/언제\s*[:：][^.\n]+[.\n]?/, ''));
+      const out = ss.find(x => /출력|결과|받는/.test(x)) || '';
+      const done = ss.find(x => /완료/.test(x)) || '';
+      const how = ss.filter(x => x !== out && x !== done).slice(0, 2).join(' ');
+      return { no, title, when, ins, how: how.slice(0, 220), out: out.slice(0, 180), raw: s.trim() };
+    });
+  }
+  function scheme(p) {
+    const S = sections(p['설명서']);
+    const glance = {};
+    (secBy(S, /한눈에/) || []).forEach(l => { const m = l.match(/^\s*[-•]\s*([^:：]{1,12})[:：]\s*(.+)$/); if (m) glance[m[1].trim()] = m[2].trim(); });
+    const goal = glance['목적'] || glance['이럴 때'] || sentences(p['요약설명']).slice(0, 2).join(' ');
+    const st = steps(p['클로드용프롬프트']);
+    const flowT = table(secBy(S, /흘러가요|흐름/));
+    if (flowT.length > 1) flowT.slice(1).forEach((r, i) => { if (st[i]) { st[i].when = st[i].when || r[0]; st[i].tin = r[1]; st[i].how = r[2] || st[i].how; st[i].out = r[3] || st[i].out; } });
+    let mats = table(secBy(S, /준비할 자료|필요 자료/)).slice(1).map(r => ({ name: r[0], use: r[1] || '', alt: r[2] || '' }));
+    if (!mats.length) {
+      const m = new Map();
+      st.forEach(s => s.ins.forEach(x => { if (!m.has(x)) m.set(x, []); m.get(x).push(s.no); }));
+      mats = [...m.entries()].map(([name, nos]) => ({ name, use: nos.join(' '), alt: '' }));
+    }
+    const files = [...String(p['프로젝트지침'] || '').matchAll(/={3}\s*파일\s*[:：]\s*([^=\n]+?)\s*={3}/g)].map(m => m[1].trim());
+    return { glance, goal, st, mats, files };
+  }
+  async function open(id) {
+    const r = items.find(x => x.id === id) || {};
+    $('pv').innerHTML = '<div class="note">불러오는 중…</div>'; $('mv').classList.add('on');
+    try {
+      const j = await api('package', { id }); const p = j.pkg, k = kindOf({ ...r, output: p['결과물'] || r.output }), S = scheme(p);
+      $('pv').style.setProperty('--kc', KC[k] || KC['']);
+      const js = p['심사점수'] !== '' && p['심사점수'] !== undefined ? +p['심사점수'] : null;
+      $('pv').innerHTML = `
+      <div class="ph"><div><div class="id">${esc(p.ID)}</div><h2>${esc(p['제목'])}</h2>
+        <div class="meta"><span class="kb" style="--kc:${KC[k] || KC['']}">${esc(k || '미분류')}</span><span>${esc(p['분야'])} · ${esc(p['세부주제'])}</span>
+        ${js !== null ? `<span class="sc ${js >= 8 ? 'hi' : js < 6 ? 'lo' : ''}">${js}/10</span>` : '<span class="tag">심사 전</span>'}<span>${esc(p['생성일시'])}</span></div></div>
+        <button class="x" id="cx">✕</button></div>
+      ${r.triage ? `<div class="why"><b class="tri ${TC(r.triage)}">${esc(r.triage)}</b> ${esc(r.why)}</div>` : ''}
+      <div class="sec duo">
+        <div class="box goal"><div class="k">목적 · 이럴 때</div>${esc(S.goal)}
+          ${Object.keys(S.glance).length ? `<dl class="gl">${['넣는 것', '받는 것', '준비'].filter(x => S.glance[x]).map(x => `<dt>${x}</dt><dd>${esc(S.glance[x])}</dd>`).join('')}</dl>` : ''}</div>
+        <div class="box res"><div class="k">손에 남는 결과물</div><b style="color:var(--kc)">${esc(outText({ output: p['결과물'] }) || S.glance['받는 것'] || '결과물 칸 없음(개정 때 채워져요)')}</b>
+          <div class="note" style="margin-top:8px">${esc(sentences(p['요약설명']).slice(-1)[0] || '')}</div></div>
+      </div>
+      <div class="sec"><div class="sh">MATERIALS <b>필요 자료 ${S.mats.length}</b></div>
+        <div class="mats">${S.mats.map(m => `<div class="mat"><b>${esc(m.name)}</b>${m.use ? `<span class="use">${esc(m.use)}</span>` : ''}${m.alt ? `<small>없으면: ${esc(m.alt)}</small>` : ''}</div>`).join('') || '<span class="note">표시된 입력 칸이 없어요</span>'}</div>
+        ${S.files.length ? `<div class="sh" style="margin-top:14px">KNOWLEDGE <b>미리 올릴 지식 파일 ${S.files.length}</b></div><div class="files">${S.files.map(f => `<span>📄 ${esc(f)}</span>`).join('')}</div>` : ''}</div>
+      <div class="sec"><div class="sh">FLOW <b>활동 흐름 ${S.st.length}단계</b></div>
+        <div class="flow">${S.st.map((s, i) => `<div class="step"><div class="no">${esc(s.no)}</div><h4>${esc(s.title || '단계 ' + (i + 1))}</h4>
+          ${s.when ? `<div class="when">⏱ ${esc(s.when)}</div>` : ''}
+          ${s.ins.length || s.tin ? `<div class="row"><em>넣는 것</em><div class="ins">${s.ins.length ? s.ins.map(x => `<span>${esc(x)}</span>`).join('') : esc(s.tin)}</div></div>` : ''}
+          ${s.how ? `<div class="row"><em>세부 지침</em>${esc(s.how)}</div>` : ''}
+          ${s.out ? `<div class="row"><em>받는 것</em>${esc(s.out)}</div>` : ''}
+          <button class="btn cp" data-cp="${i}">이 프롬프트 복사</button></div>`).join('') || '<span class="note">작업 프롬프트를 나눌 수 없어요</span>'}</div></div>
+      ${String(p['미리보기'] || '').trim() ? `<div class="sec"><div class="sh">PREVIEW <b>결과 미리보기 (가짜 자료)</b></div><div class="prev">${esc(p['미리보기'])}</div></div>` : ''}
+      <div class="pf"><a class="btn" href="./index.html#${esc(p.ID)}">관제실에서 전체 보기 ↗</a><button class="btn" id="cAll">프롬프트 전체 복사</button></div>`;
+      $('cx').onclick = () => $('mv').classList.remove('on');
+      $('cAll').onclick = () => copy(p['클로드용프롬프트']);
+      $('pv').querySelectorAll('[data-cp]').forEach(b => b.onclick = () => copy(S.st[+b.dataset.cp].raw));
+    } catch (e) { $('pv').innerHTML = `<div class="note">불러오지 못했어요: ${esc(e.message)}</div>`; }
+  }
+  async function copy(t) { try { await navigator.clipboard.writeText(t || ''); toast('복사했어요'); } catch (e) { toast('복사가 막혔어요'); } }
+
+  /* ---------- 이벤트 ---------- */
+  $('grid').onclick = e => { const c = e.target.closest('.card'); if (c) open(c.dataset.id); };
+  $('kinds').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; kind = b.dataset.k; shown = 36; draw(); };
+  $('tris').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tri = b.dataset.t; shown = 36; draw(); };
+  $('pk').onclick = () => { pickOnly = !pickOnly; $('pk').classList.toggle('act', pickOnly); draw(); };
+  $('q').oninput = () => { shown = 36; draw(); }; $('fd').onchange = draw;
+  $('more').onclick = () => { shown += 36; draw(); };
+  $('rf').onclick = () => { load(); toast('새로고침'); };
+  $('mv').onclick = e => { if (e.target === $('mv')) $('mv').classList.remove('on'); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('mv').classList.remove('on'); });
+  if (!URL_) $('demo').style.display = 'block';
+  load(); setInterval(load, 60000);
+
+  /* ---------- 데모 데이터 ---------- */
+  function demo(action, p) {
+    const D = [
+      { id: 'P-261206-171500', time: '2026-12-06 17:15', field: '수업 설계', topic: '통합사회 단원 수행평가', title: '근거로 말하는 정책 제안서', output: '설계 › 수행평가 세트(과제 안내·루브릭·피드백 예시)', judge: 8, state: '생성됨', preview: true, rev: 0,
+        sum: '단원 성취기준과 작년 과제를 넣어 주세요. Claude가 학기 동안 과제 안내, 루브릭, 학생별 피드백 초안을 맡습니다. 선생님에게는 채점 근거가 남는 수행평가 한 세트가 생깁니다.' },
+      { id: 'P-261206-165000', time: '2026-12-06 16:50', field: '창체 게임', topic: '안전교육', title: '사라진 비상구를 찾아라', output: '진행 › 모둠 협동 방탈출 게임(2차시)', judge: 7, state: '사용함', preview: true, rev: 1,
+        sum: '학교 안전 수칙 자료를 넣으면 Claude가 진행자가 되어 모둠별 방탈출을 이끕니다. 끝나면 모둠 기록이 남습니다.' },
+      { id: 'P-261206-161000', time: '2026-12-06 16:10', field: '생기부·평가', topic: '서술형 문항', title: '단원별 서술형 문항 은행', output: '모음 › 서술형 문항 은행(학기 40문항)', judge: 9, state: '생성됨', preview: true, rev: 0, triage: '유지', why: '모음 갈래, 학기 내내 쌓임',
+        sum: '단원 학습지를 넣을 때마다 문항과 채점 기준이 은행에 쌓입니다.' },
+      { id: 'P-261206-153000', time: '2026-12-06 15:30', field: '학교 행정', topic: '설문', title: '학부모 만족도 흐름 리포트', output: '분석 › 설문 결과 리포트(문항별 표와 해석)', judge: 6, state: '생성됨', preview: false, rev: 0, triage: '삭제 고려', why: '단발 업무, 학기 패키지로 합칠 후보',
+        sum: '설문 원자료를 넣으면 문항별 흐름과 작년 대비 변화를 표와 짧은 해석으로 돌려줍니다.' },
+      { id: 'P-261206-150000', time: '2026-12-06 15:00', field: '시각화 기반 수업 자료', topic: '연표', title: '같은 눈금 위의 두 연표', output: '자료 › 비교 연표 학습지(한글 A4 2쪽)', judge: '', state: '생성됨', preview: true, rev: 0,
+        sum: '두 지역의 사건 목록을 넣으면 같은 눈금의 비교 연표와 질문 학습지를 만듭니다.' },
+      { id: 'P-261206-143000', time: '2026-12-06 14:30', field: '업무 자동화', topic: '행사 신청', title: '제목만 쓰면 채워지는 행사 신청', output: '업무 흐름 › 신청 수합과 안내문', judge: 8, state: '생성됨', preview: true, rev: 0,
+        sum: '신청자가 이름 기호와 프로그램만 고르면 명단 정리, 정원 확인, 안내문 초안까지 이어집니다.' }
+    ];
+    if (action === 'board') return { ok: true, items: D, total: D.length, state: { now: '2026-12-06 17:20', settings: { mode: '자동', status: '생성중', task: '수업 설계 › 16주 탐구 프로젝트', lastRun: '2026-12-06 16:20' } } };
+    const r = D.find(x => x.id === p.id) || D[0];
+    return { ok: true, pkg: { ID: r.id, 제목: r.title, 분야: r.field, 세부주제: r.topic, 생성일시: r.time, 심사점수: r.judge, 결과물: r.output, 요약설명: r.sum,
+      설명서: '## 한눈에\n- 목적: 학생이 근거를 들어 정책을 제안하는 힘을 한 학기 동안 평가하고 키운다\n- 넣는 것: 성취기준, 단원 자료, 작년 과제 예시\n- 받는 것: 과제 안내문, 루브릭, 학생별 피드백 초안\n- 준비: 지식 파일 3개\n## 이렇게 흘러가요\n| 언제 | 선생님이 넣는 것 | Claude가 하는 일 | 받는 결과 |\n|---|---|---|---|\n| 학기 초 | 성취기준 | 과제와 채점 기준 설계 | 과제 안내문·루브릭 |\n| 제출 후 | 학생 A·B 결과물 | 루브릭 칸별로 근거를 찾아 표시 | 채점 근거표 |\n| 돌려줄 때 | 채점 근거표 | 잘한 점 하나, 고칠 점 하나 | 학생별 피드백 |\n| 학기 말 | 피드백 기록 | 관찰 문장 초안 | 기록 초안 |\n## 준비할 자료\n| 자료 | 어디에 쓰나 | 없으면 |\n|---|---|---|\n| 성취기준 | ① 과제 설계 | 교과서 단원 목표로 대신 |\n| 작년 과제 예시 | ① 수준 맞추기 | 생략 가능 |\n| 학생 결과물(기호) | ② 채점 근거 | 꼭 필요 |\n| 학교 평가 규정 | 배점·감점 | 【 】로 남김 |',
+      클로드용프롬프트: '① [과제와 루브릭 설계]\n언제: 학기 초. 【성취기준】【단원 자료】【작년 과제 예시】를 읽고 학생이 근거 셋을 들어 정책을 제안하는 과제를 설계해. 루브릭은 4칸 3수준 표로 출력해. 교사가 배점을 확인하면 완료.\n② [채점 근거 찾기]\n언제: 제출 후. 【루브릭】【학생 A·B 결과물】을 받아 칸마다 근거 문장을 찾아 표시해. 출력은 학생별 근거표. 애매한 칸만 모아 끝에 묻고 완료.\n③ [피드백 초안]\n언제: 돌려줄 때. 【채점 근거표】로 잘한 점 하나, 고칠 점 하나를 두 문장씩 써. 출력은 학생별 피드백. 교사가 고치면 완료.\n④ [관찰 기록 초안]\n언제: 학기 말. 【피드백 기록】을 모아 관찰 문장 초안을 써. 출력은 학생별 3문장. 교사가 확인하면 완료.',
+      프로젝트지침: '=== 파일: 성취기준.md ===\n=== 파일: 루브릭.md ===\n=== 파일: 학교평가규정.md ===',
+      미리보기: '[과제 안내] 우리 지역의 문제 하나를 골라, 근거 세 가지를 들어 정책을 제안하세요.\n\n| 기준 | 잘함 | 보통 | 노력 |\n| 근거의 질 | 출처가 분명한 근거 3개 | 2개 | 1개 이하 |\n| 제안의 구체성 | 누가·언제·어떻게가 분명 | 일부 | 막연 |\n\n학생 A 피드백: 통계 두 개를 비교한 점이 좋아요. 제안을 실행할 주체를 한 문장 더 써 보세요.' } };
+  }
+})();
+</script>
+</body>
+</html>

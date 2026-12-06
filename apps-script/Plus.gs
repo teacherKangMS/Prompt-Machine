@@ -8,7 +8,7 @@
  */
 
 const PLUS = {
-  cols: ['결과물', '미리보기'],
+  cols: ['결과물', '미리보기', '정리', '정리이유'],
   gapMin: 60,          // 자동 생성 간격(분). 스크립트 속성 AUTO_GAP 으로 바꿀 수 있음
   graceMin: 5,         // 틱 시각이 조금 어긋나도 돌도록 여유
   forceMin: 15,        // AUTO를 누른 뒤 이 시간 안의 틱은 간격과 관계없이 실행
@@ -93,4 +93,47 @@ function collection_(limit) {
   out.sort((a, b) => (b.state === '사용함') - (a.state === '사용함') || (+b.judge || 0) - (+a.judge || 0) || (a.time < b.time ? 1 : -1));
   const m = Math.max(1, Math.min(200, parseInt(limit, 10) || 60));
   return { items: out.slice(0, m), total: out.length, 기준: `심사 ${PLUS.pick}점 이상 또는 「사용함」` };
+}
+
+/* ---------- 현황판(board.html) 목록: 최신순, 카드에 필요한 칸만 ---------- */
+function board_(limit) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const p = ss.getSheetByName(TAB.pkg);
+  if (!p || p.getLastRow() < 2) return { items: [], total: 0 };
+  const w = p.getLastColumn(), n = p.getLastRow() - 1;
+  const head = p.getRange(1, 1, 1, w).getValues()[0].map(String);
+  const m = Math.max(1, Math.min(300, parseInt(limit, 10) || 150));
+  const start = Math.max(2, p.getLastRow() - m + 1);
+  const rows = p.getRange(start, 1, p.getLastRow() - start + 1, w).getValues();
+  const k = name => head.indexOf(name);
+  const kj = k('심사점수'), ks = k('상태'), kv = k('미리보기'), ko = k('결과물'), kt = k('결과유형'), kr = k('개정차수'), kg = k('정리'), kw = k('정리이유');
+  const items = rows.filter(r => String(r[0])).reverse().map(r => {
+    const js = kj >= 0 && r[kj] !== '' ? parseFloat(r[kj]) : NaN;
+    return { id: String(r[0]), time: fmt_(r[1]), field: String(r[2]), topic: String(r[3]), title: String(r[4]),
+      sum: String(r[5] || ''), output: ko >= 0 ? String(r[ko] || '') : '', type: kt >= 0 ? String(r[kt] || '') : '',
+      judge: isNaN(js) ? '' : js, self: String(r[12] || ''), via: String(r[13] || ''), state: String(r[ks] || ''),
+      rev: kr >= 0 ? (parseInt(r[kr], 10) || 0) : 0, preview: kv >= 0 && String(r[kv] || '').trim() !== '',
+      triage: kg >= 0 ? String(r[kg] || '') : '', why: kw >= 0 ? String(r[kw] || '') : '' };
+  });
+  return { items: items, total: n };
+}
+
+/* ---------- 정리 제안: 예전 패키지를 지금 기준으로 다시 보고 「정리」 칸에 표시 (상태는 바꾸지 않음) ----------
+ * {op:'triage', items:[{ID, 정리:'강력 삭제 권유|삭제 고려|유지', 이유, 결과물}]}
+ * 결과물 칸은 비어 있을 때만 채운다. 실제 폐기는 선생님이 「폐기」를 눌러서 한다. */
+function plusTriage_(ss, r) {
+  const p = mustSheet_(ss, TAB.pkg);
+  const C = plusCols_(p);
+  const ids = p.getRange(2, 1, Math.max(1, p.getLastRow() - 1), 1).getValues().map(x => String(x[0]));
+  const out = { 반영: 0, 없음: [] };
+  (r.items || []).forEach(it => {
+    const i = ids.indexOf(String(it.ID));
+    if (i < 0) { out.없음.push(it.ID); return; }
+    const row = i + 2;
+    p.getRange(row, C['정리']).setNumberFormat('@').setValue(String(it.정리 || ''));
+    p.getRange(row, C['정리이유']).setNumberFormat('@').setValue(String(it.이유 || ''));
+    if (it.결과물 && !String(p.getRange(row, C['결과물']).getValue()).trim()) p.getRange(row, C['결과물']).setNumberFormat('@').setValue(String(it.결과물));
+    out.반영++;
+  });
+  return out;
 }
