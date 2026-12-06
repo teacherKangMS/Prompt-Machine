@@ -486,6 +486,7 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);padding
     if (action === 'addField') s.fields.push({ id: 'F' + p2(s.fields.length + 1), name: b.name, topics: b.topics.split(/[;,\n]/).map(t => t.trim()).filter(Boolean).join(';'), target: b.target || '교직원', active: 'Y', count: 0, last: '', recent: '' });
     if (action === 'enqueue') s.queue.push({ id: 'R-' + Date.now().toString().slice(-9), time: nowStr(), fieldId: b.fieldId, field: f(b.fieldId)?.name || b.fieldId, count: b.count, status: '대기' });
     if (action === 'cancel') s.queue = s.queue.filter(q => q.id !== b.reqId);
+    if (action === 'fieldUnfit') return { ok: true, 완료: true, 규칙ID: 'R-데모', 상태: '활성', 심각도: '높음' };
     if (action === 'setPkgState') { const r = s.recent.find(x => x.id === b.id); if (r) r.state = b.state; return demoApi('package', { id: b.id }); }
     if (action === 'ping') return { ok: true, version: 'demo' };
     return Object.assign({ ok: true, now: nowStr() }, JSON.parse(JSON.stringify(s)));
@@ -635,7 +636,8 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);padding
     $('vPre').textContent = txt; $('vPre').className = t[2] === 'k' ? 'kr' : '';
     $('vSkill').style.display = /^---[\s\S]*?name:/.test(String(p['스킬'] || '').trim()) ? '' : 'none';
     const states = ['생성됨', '사용함', '폐기'];
-    $('vState').innerHTML = states.map((s, i) => `<button class="pill s${i} ${p['상태'] === s ? 'act' : ''}" data-st="${s}">${s}</button>`).join('');
+    $('vState').innerHTML = states.map((s, i) => `<button class="pill s${i} ${p['상태'] === s ? 'act' : ''}" data-st="${s}">${s}</button>`).join('')
+      + `<button class="pill s2" data-unfit="1" title="현장에 안 맞는 점을 한 줄로 적으면 「금지규칙」 탭에 선생님 지적(높음)으로 바로 들어가고, 다음 생성부터 피합니다">⚠ 현장 부적합</button>`;
   }
   function download(name, text) {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/markdown;charset=utf-8' }));
@@ -764,6 +766,16 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);padding
     catch (e) { toast(e.message, 'err'); } finally { b.disabled = false; b.textContent = old; }
   };
   $('vState').onclick = async e => {
+    const u = e.target.closest('[data-unfit]');
+    if (u && view) {   // 현장 부적합 → 금지규칙(선생님 지적) 등록
+      if (cfg.url && !cfg.pass) { toast('설정에서 관리 암호를 먼저 넣어 주세요', 'err'); return; }
+      const why = (window.prompt('이 패키지에서 학교 현장에 안 맞는 점을 한 줄로 적어 주세요.\n(예: 수업 중 학생 휴대폰 사용을 전제로 한다)') || '').trim();
+      if (!why) return;
+      try { const j = await api('fieldUnfit', { id: view.ID, reason: why }); if (j.pkg) view = j.pkg; drawView();
+        toast(j.중복 ? `이미 있는 규칙 ${j.규칙ID}에 근거를 더했어요` : `금지규칙 ${j.규칙ID} 추가: 다음 생성부터 반영돼요`); }
+      catch (x) { toast(x.message, 'err'); }
+      return;
+    }
     const b = e.target.closest('[data-st]'); if (!b || !view) return;
     if (cfg.url && !cfg.pass) { toast('설정에서 관리 암호를 먼저 넣어 주세요', 'err'); return; }
     try { const j = await api('setPkgState', { id: view.ID, state: b.dataset.st }); view = j.pkg; drawView(); toast(`상태: ${b.dataset.st}`); load(true); if (archQ || archF) searchArch(); }

@@ -7,7 +7,7 @@
 
 const PASSCODE = '1234';          // ← 대시보드에서 쓸 관리 암호로 바꾸세요 (setupMachine 실행 때 저장됨)
 const TZ = 'Asia/Seoul';
-const VERSION = '2.3';
+const VERSION = '2.4';
 
 const TAB = { field: '분야', pkg: '패키지', log: '실행기록', set: '설정', req: '요청' };
 const SET_HEAD = ['머신모드', '현재상태', '현재작업', '작업시작', '마지막실행', '회차개수'];
@@ -146,6 +146,14 @@ function doPost(e) {
         p.getRange(i, 15).setValue(b.state);
         SpreadsheetApp.flush();
         return json_({ ok: true, pkg: getPackage_(b.id) });
+      }
+
+      case 'fieldUnfit': {   // 대시보드 「현장 부적합」: 선생님 지적을 금지규칙으로 바로 등록 (Guard.gs)
+        const why = String(b.reason || '').trim();
+        if (!why) throw new Error('현장에 안 맞는 이유를 한 줄로 적어 주세요');
+        const res = guardAddRule_(ss, { 금지: why, 이유: '선생님이 대시보드에서 현장 부적합으로 표시', 근거: String(b.id || ''), 출처: GUARD.teacher, 심각도: b.severity === '보통' ? '보통' : '높음' }, fmt_(new Date()));
+        SpreadsheetApp.flush();
+        return json_(Object.assign({ ok: true }, res, b.id ? { pkg: getPackage_(b.id) } : {}));
       }
 
       default:
