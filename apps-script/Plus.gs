@@ -344,3 +344,117 @@ function plusColorV4_(ss, r) {
   pr.setProperty('V4_SINCE', since);
   return { 완료: true, 기준: since };
 }
+
+/* ======================================================================
+ * 협업 페이지 (collab.html) — 메일 대신 쓰는 작업 공유판. 시트에는 아무 탭도 만들지 않는다.
+ * - 기록은 스크립트 속성 COLLAB_n 조각에 JSON으로 최근 COLLAB.keep건만 보관한다.
+ * - 지금 작업 중: collabPing 이 PRES_<누가> 에 마지막 시각·작업을 남긴다(5분 안이면 활성).
+ * - 최근 활동: 협업 기록 + 머신 실행기록 + 새 패키지 + 금지규칙 + 검수기록을 시간순으로 합친다.
+ * ==================================================================== */
+const COLLAB = {
+  people: ['김지용', '강민수', '김지용의 Claude', '강민수의 Claude'],
+  kinds: ['메모', '작업', '확인 요청', '결정 필요'], activeMin: 5, keep: 150, chunk: 8000
+};
+
+function collabLoad_() {
+  const pr = PropertiesService.getScriptProperties();
+  const n = parseInt(pr.getProperty('COLLAB_N') || '0', 10);
+  let js = '';
+  for (let k = 0; k < n; k++) js += pr.getProperty('COLLAB_' + k) || '';
+  try { return js ? JSON.parse(js) : []; } catch (e) { return []; }
+}
+function collabSave_(list) {
+  const pr = PropertiesService.getScriptProperties();
+  const js = JSON.stringify(list.slice(-COLLAB.keep));
+  const old = parseInt(pr.getProperty('COLLAB_N') || '0', 10);
+  const parts = {};
+  let n = 0;
+  for (let k = 0; k < js.length; k += COLLAB.chunk) parts['COLLAB_' + (n++)] = js.slice(k, k + COLLAB.chunk);
+  parts.COLLAB_N = String(n);
+  pr.setProperties(parts);
+  for (let k = n; k < old; k++) pr.deleteProperty('COLLAB_' + k);
+}
+function collabWho_(w) {
+  const x = String(w || '').trim();
+  if (COLLAB.people.indexOf(x) < 0) throw new Error('누가: ' + COLLAB.people.join(', ') + ' 중 하나');
+  return x;
+}
+function collabTouch_(who, task) {
+  const pr = PropertiesService.getScriptProperties(), key = 'PRES_' + who;
+  const old = JSON.parse(pr.getProperty(key) || '{}');
+  pr.setProperty(key, JSON.stringify({ at: Date.now(), task: task === null ? (old.task || '') : task }));
+}
+
+/* {action:'collabPost', who, kind, text, link} */
+function collabPost_(ss, b) {
+  const who = collabWho_(b.who), kind = COLLAB.kinds.indexOf(b.kind) >= 0 ? b.kind : '메모';
+  const text = String(b.text || '').trim();
+  if (!text) throw new Error('내용을 적어 주세요');
+  const list = collabLoad_(), now = new Date();
+  let id = 'C-' + Utilities.formatDate(now, TZ, 'yyMMdd-HHmmss');
+  while (list.some(x => x.id === id)) id += 'a';
+  const open = kind === '확인 요청' || kind === '결정 필요';
+  list.push({ id: id, time: fmt_(now), who: who, kind: kind, text: text.slice(0, 800), link: String(b.link || '').slice(0, 300), state: open ? '열림' : '', reply: [] });
+  collabSave_(list);
+  collabTouch_(who, kind === '작업' ? null : null);
+  return { id: id };
+}
+
+/* {action:'collabPing', who, task, end} — 작업 중 표시. end:true 면 작업 끝 */
+function collabPing_(ss, b) {
+  const who = collabWho_(b.who);
+  const pr = PropertiesService.getScriptProperties();
+  const old = JSON.parse(pr.getProperty('PRES_' + who) || '{}');
+  if (b.end) {
+    if (old.task) collabPost_(ss, { who: who, kind: '작업', text: '끝: ' + old.task });
+    pr.setProperty('PRES_' + who, JSON.stringify({ at: Date.now(), task: '' }));
+    return { 완료: true };
+  }
+  const task = String(b.task || '').trim().slice(0, 80);
+  if (task && task !== old.task) collabPost_(ss, { who: who, kind: '작업', text: '시작: ' + task });
+  collabTouch_(who, task || old.task || '');
+  return { 완료: true };
+}
+
+/* {action:'collabDone', id, who, reply, done} — 답글을 달고, done:true 면 닫는다 */
+function collabDone_(ss, b) {
+  const who = collabWho_(b.who);
+  const list = collabLoad_(), x = list.find(y => y.id === b.id);
+  if (!x) throw new Error('항목을 찾을 수 없어요');
+  const now = fmt_(new Date()), reply = String(b.reply || '').trim();
+  if (reply) (x.reply = x.reply || []).push({ time: now, who: who, text: reply.slice(0, 500) });
+  if (b.done) { x.state = '완료'; x.done = now + ' ' + who; }
+  collabSave_(list);
+  collabTouch_(who, null);
+  return { 완료: true };
+}
+
+/* GET ?action=collab */
+function collab_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const pr = PropertiesService.getScriptProperties(), nowMs = Date.now();
+  const people = COLLAB.people.map(w => {
+    const x = JSON.parse(pr.getProperty('PRES_' + w) || '{}');
+    return { who: w, at: x.at ? fmt_(new Date(x.at)) : '', active: !!x.at && nowMs - x.at < COLLAB.activeMin * 60000, task: x.task || '' };
+  });
+  const sv = mustSheet_(ss, TAB.set).getRange(2, 1, 1, 6).getValues()[0];
+  const machine = { mode: String(sv[0]), status: String(sv[1]), task: String(sv[2]), start: fmt_(sv[3]), last: fmt_(sv[4]) };
+  const items = collabLoad_();
+  const feed = items.map(x => ({ time: x.time, who: x.who, kind: x.kind, text: x.text, link: x.link, id: x.id, state: x.state, reply: x.reply || [] }));
+  try {
+    rows_(ss.getSheetByName(TAB.log), 8).slice(-40).forEach(r => feed.push({ time: fmt_(r[0]), who: '프롬프트 머신', kind: '실행',
+      text: [String(r[1]), String(r[5] || ''), String(r[7] || '') && String(r[7]) !== '없음' ? '오류: ' + r[7] : ''].filter(Boolean).join(' · ') }));
+  } catch (e) {}
+  try {
+    board_(25).items.forEach(x => feed.push({ time: x.time, who: '프롬프트 머신', kind: '새 패키지', text: x.title + (x.judge !== '' ? ' (' + x.judge + '점)' : ''), pkg: x.id }));
+  } catch (e) {}
+  try {
+    guardRules_(ss).slice(-10).forEach(x => feed.push({ time: x.추가일, who: x.출처, kind: '금지규칙', text: x.규칙ID + ' ' + x.금지.slice(0, 80) + (x.상태 === '보류' ? ' (보류)' : '') }));
+  } catch (e) {}
+  try {
+    const lg = ss.getSheetByName(REVIEW.logTab);
+    if (lg && lg.getLastRow() > 1) lg.getRange(2, 1, lg.getLastRow() - 1, 9).getValues().slice(-10).forEach(x => feed.push({ time: fmt_(x[1]), who: 'Prompt Writer', kind: '검수', text: x[0] + ' 추천 ' + x[3] + ' · 삭제 고려 ' + x[5] + ' · 묶음 제안 ' + x[7] }));
+  } catch (e) {}
+  feed.sort((a, b) => a.time < b.time ? 1 : -1);
+  return { people: people, machine: machine, open: items.filter(x => x.state === '열림').reverse(), feed: feed.slice(0, 80), now: fmt_(new Date()) };
+}

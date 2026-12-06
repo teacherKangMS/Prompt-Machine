@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07070d">
+<title>PROMPT//MACHINE · 협업판</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2307070d'/%3E%3Cpath d='M14 46 L30 18 L34 18 L50 46' stroke='%2300f0ff' stroke-width='5' fill='none'/%3E%3Ccircle cx='32' cy='38' r='5' fill='%23ff2a6d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07070d;--panel:#0d0d18;--panel2:#121224;--line:#23234a;--line2:#33336a;
+  --cyan:#00f0ff;--mag:#ff2a6d;--yel:#f9f002;--grn:#39ff88;--dim:#7a7aa8;--txt:#e6e6ff;
+  --k-자료:#00f0ff;--k-진행:#ff2a6d;--k-설계:#f9f002;--k-업무:#39ff88;--k-모음:#b78cff;--k-분석:#ff9f43;--k-없음:#7a7aa8;
+  --mono:'Share Tech Mono','Noto Sans KR',monospace;--disp:'Orbitron','Noto Sans KR',sans-serif;--kr:'Noto Sans KR',sans-serif;
+  --cut:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:var(--kr);min-height:100%}
+body{background-image:linear-gradient(rgba(0,240,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.035) 1px,transparent 1px),radial-gradient(ellipse at 10% -10%,rgba(255,42,109,.18),transparent 55%),radial-gradient(ellipse at 100% 0%,rgba(0,240,255,.14),transparent 50%);background-size:40px 40px,40px 40px,100% 100%,100% 100%;background-attachment:fixed}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:#05050a}::-webkit-scrollbar-thumb{background:var(--line2)}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--cyan)}
+.wrap{max-width:1440px;margin:0 auto;padding:22px 20px 80px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px}
+.logo{font-family:var(--disp);font-weight:900;font-size:clamp(20px,2.8vw,32px);letter-spacing:.08em;color:#fff}
+.logo b{color:var(--cyan);text-shadow:0 0 12px var(--cyan)}.logo i{font-style:normal;color:var(--mag);text-shadow:0 0 12px var(--mag)}
+.sub{font-family:var(--mono);color:var(--dim);font-size:12px;letter-spacing:.2em;margin-top:4px}
+.sub b{color:var(--yel);font-weight:400}
+.hr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{font-family:var(--mono);font-size:12px;border:1px solid var(--line);padding:6px 10px;display:flex;gap:8px;align-items:center;background:rgba(13,13,24,.7)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim);box-shadow:0 0 8px currentColor}
+.btn{cursor:pointer;background:transparent;border:1px solid var(--line2);color:var(--txt);padding:6px 12px;font-family:var(--mono);font-size:12px;text-decoration:none}
+.btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.live{display:flex;gap:10px;align-items:center;margin:16px 0 6px;padding:10px 14px;border:1px solid var(--line);background:linear-gradient(90deg,rgba(255,42,109,.08),transparent);font-size:13px}
+.live .lbl{font-family:var(--disp);font-size:11px;letter-spacing:.2em;color:var(--mag)}
+.live.on .lbl::before{content:"● ";animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.people{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:16px 0}
+.pc{border:1px solid var(--line);background:var(--panel);padding:12px 14px;clip-path:var(--cut);min-height:92px;position:relative}
+.pc .nm{font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
+.pc .tk{font-size:13px;margin-top:6px;line-height:1.45;color:var(--txt)}
+.pc .at{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:6px}
+.pc.on{border-color:var(--grn);box-shadow:0 0 14px rgba(57,255,136,.18)}
+.pc.on .dot{background:var(--grn);color:var(--grn);animation:blink 1.4s infinite}
+.pc.me::after{content:"나";position:absolute;right:10px;top:10px;font-family:var(--mono);font-size:10px;color:var(--yel);border:1px solid var(--yel);padding:0 4px}
+.mine{display:flex;gap:8px;flex-wrap:wrap;align-items:center;border:1px solid var(--line);background:var(--panel);padding:10px 12px;margin-bottom:16px}
+.mine input,.mine select,.post textarea,.post select,.post input,.rp input{background:#05050a;border:1px solid var(--line);padding:7px 10px;font-size:13px}
+.mine input{flex:1;min-width:220px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+.box{border:1px solid var(--line);background:rgba(13,13,24,.8);padding:14px}
+.box h2{font-family:var(--disp);font-size:13px;letter-spacing:.15em;color:var(--cyan);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.box h2 .c{font-family:var(--mono);color:var(--dim);font-size:11px;letter-spacing:0}
+.post{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.post textarea{min-height:64px;resize:vertical;font-family:var(--kr)}
+.post .r{display:flex;gap:8px}.post .r input{flex:1}
+.it{border-left:3px solid var(--yel);background:var(--panel);padding:10px 12px;margin-bottom:10px}
+.it.k-결정{border-left-color:var(--mag)}
+.it .h{font-family:var(--mono);font-size:11px;color:var(--dim);display:flex;gap:8px;flex-wrap:wrap}
+.it .h b{color:var(--yel);font-weight:400}.it.k-결정 .h b{color:var(--mag)}
+.it .t{font-size:14px;line-height:1.55;margin:4px 0;white-space:pre-wrap}
+.it .rl{font-size:12px;color:#cfd;border-top:1px dashed var(--line);margin-top:6px;padding-top:6px;line-height:1.5}
+.rp{display:flex;gap:6px;margin-top:6px}.rp input{flex:1}
+.feed .f{display:grid;grid-template-columns:96px 120px 1fr;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px;line-height:1.45}
+.feed .tm{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.feed .wh{font-size:12px;color:var(--cyan)}
+.feed .kd{font-family:var(--mono);font-size:10px;border:1px solid var(--line2);padding:0 5px;margin-right:6px;color:var(--dim)}
+.feed .f.p .wh{color:var(--yel)}.feed .f.c .wh{color:#b78cff}.feed .f.m .wh{color:var(--dim)}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.kchip{cursor:pointer;border:1px solid var(--line);background:transparent;padding:4px 10px;font-size:12px}
+.kchip.act{border-color:var(--cyan);color:var(--cyan)}
+.note{font-size:12px;color:var(--dim)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#000;border:1px solid var(--cyan);padding:10px 16px;font-size:13px;z-index:99}
+.demo{display:none;margin-top:12px;border:1px dashed var(--yel);color:var(--yel);padding:8px 12px;font-size:13px}
+@media(max-width:1000px){.people{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:1fr}.feed .f{grid-template-columns:80px 1fr}.feed .wh{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><div class="logo">PROMPT<b>//</b><i>MACHINE</i></div><div class="sub">COLLAB BOARD · <b>협업판</b></div></div>
+    <div class="hr">
+      <div class="chip"><span class="dot" id="ldot"></span><span id="ltxt">연결 확인 중</span></div>
+      <select class="btn" id="who" title="나는 누구인가요"><option value="">나는…</option><option>김지용</option><option>강민수</option></select>
+      <a class="btn" href="./index.html">관제실 ↗</a><a class="btn" href="./board.html">현황판 ↗</a>
+      <button class="btn" id="rf">↻ 새로고침</button>
+    </div>
+  </header>
+  <div class="demo" id="demo">데모 모드: 예시 데이터예요. 관제실 ⚙ 설정에서 웹 앱 주소와 관리 암호를 넣으면 실제 기록이 보여요.</div>
+
+  <div class="people" id="people"></div>
+
+  <div class="mine" id="mine">
+    <span class="note" style="color:var(--txt)">지금 하는 일</span>
+    <input id="task" placeholder="예: 7과목 시험 패키지 읽어 보는 중" maxlength="80">
+    <button class="btn" id="tStart">작업 시작</button><button class="btn" id="tEnd">작업 끝</button>
+    <span class="note" id="mineNote"></span>
+  </div>
+
+  <div class="cols">
+    <div class="box">
+      <h2>확인 · 결정 필요 <span class="c" id="openN"></span></h2>
+      <div class="post">
+        <textarea id="pText" placeholder="상대에게 남길 말. 예: 개정을 다시 켤까요? 새 패키지 3개 보고 판단 부탁해요"></textarea>
+        <div class="r"><select id="pKind"><option>확인 요청</option><option>결정 필요</option><option>메모</option></select><input id="pLink" placeholder="링크(선택): 패키지 ID나 주소"><button class="btn" id="pSend">올리기</button></div>
+      </div>
+      <div id="open"></div>
+    </div>
+    <div class="box feed">
+      <h2>최근 활동 <span class="c" id="feedN"></span></h2>
+      <div class="tools" id="ff"></div>
+      <div id="feed"></div>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const get = k => { try { return localStorage.getItem('pm_' + k) || ''; } catch (e) { return ''; } };
+  const set = (k, v) => { try { localStorage.setItem('pm_' + k, v); } catch (e) {} };
+  const URL_ = get('url'), PASS = get('pass');
+  const toast = m => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); };
+  let data = null, filt = '';
+  const me = () => $('who').value;
+  const hm = t => String(t || '').slice(5, 16).replace('-', '/');
+  const linkOf = l => !l ? '' : /^P-\d/.test(l) ? `<a href="./index.html#${esc(l)}">${esc(l)}</a>` : /^https?:\/\//.test(l) ? `<a href="${esc(l)}" target="_blank" rel="noopener">링크 ↗</a>` : esc(l);
+
+  async function load() {
+    try {
+      if (!URL_) { data = demo(); }
+      else {
+        const r = await fetch(URL_ + (URL_.includes('?') ? '&' : '?') + 'action=collab&t=' + Date.now());
+        const j = await r.json(); if (!j.ok) throw new Error(j.error || '불러오기 실패'); data = j;
+      }
+      $('ldot').style.background = URL_ ? 'var(--grn)' : 'var(--yel)'; $('ltxt').textContent = URL_ ? '연결됨 · ' + hm(data.now) : '데모';
+      draw();
+    } catch (e) { $('ldot').style.background = 'var(--mag)'; $('ltxt').textContent = '연결 실패: ' + e.message; }
+  }
+  async function post(b) {
+    if (!URL_) { toast('데모 모드예요'); return null; }
+    if (!PASS) { toast('관제실에서 관리 암호를 먼저 저장해 주세요'); return null; }
+    if (!me()) { toast('오른쪽 위에서 「나는…」을 골라 주세요'); return null; }
+    const r = await fetch(URL_, { method: 'POST', body: JSON.stringify(Object.assign({ pass: PASS, who: me() }, b)) }).then(x => x.json());
+    if (!r.ok) { toast(r.error || '실패'); return null; }
+    return r;
+  }
+
+  function draw() {
+    const m = data.machine || {};
+    const busy = m.status === '생성중';
+    const cards = data.people.map(p => {
+      const claude = p.who.includes('Claude');
+      return `<div class="pc ${p.active ? 'on' : ''} ${p.who === me() ? 'me' : ''}"><div class="nm"><span class="dot"></span>${esc(p.who)}</div>
+        <div class="tk">${p.task ? esc(p.task) : `<span class="note">${p.active ? (claude ? '작업 중' : '접속 중') : '쉬는 중'}</span>`}</div>
+        <div class="at">${p.at ? '마지막 활동 ' + hm(p.at) : '아직 기록 없음'}</div></div>`;
+    });
+    cards.push(`<div class="pc ${busy ? 'on' : ''}"><div class="nm"><span class="dot"></span>프롬프트 머신</div>
+      <div class="tk">${busy ? esc(m.task || '생성 중') : `<span class="note">대기 · 모드 ${esc(m.mode || '-')}</span>`}</div>
+      <div class="at">마지막 실행 ${hm(m.last) || '-'}</div></div>`);
+    $('people').innerHTML = cards.join('');
+    const mine = data.people.find(p => p.who === me());
+    if (mine && document.activeElement !== $('task') && !$('task').value) $('task').value = mine.task || '';
+    $('mineNote').textContent = me() ? '' : '← 오른쪽 위 「나는…」을 먼저 골라 주세요';
+
+    $('openN').textContent = data.open.length ? data.open.length + '건 열림' : '';
+    $('open').innerHTML = data.open.length ? data.open.map(x => `<div class="it ${x.kind === '결정 필요' ? 'k-결정' : ''}" data-id="${esc(x.id)}">
+        <div class="h"><b>${esc(x.kind)}</b><span>${esc(x.who)}</span><span>${hm(x.time)}</span>${x.link ? `<span>${linkOf(x.link)}</span>` : ''}</div>
+        <div class="t">${esc(x.text)}</div>
+        ${(x.reply || []).map(r => `<div class="rl">↳ <b>${esc(r.who)}</b> ${hm(r.time)} · ${esc(r.text)}</div>`).join('')}
+        <div class="rp"><input placeholder="답글" data-r><button class="btn" data-a="reply">답글</button><button class="btn" data-a="done">완료</button></div>
+      </div>`).join('') : '<div class="note">열린 요청이 없어요.</div>';
+
+    const kinds = [['', '전체'], ['p', '사람'], ['c', 'Claude'], ['m', '머신']];
+    $('ff').innerHTML = kinds.map(([k, l]) => `<button class="kchip ${filt === k ? 'act' : ''}" data-f="${k}">${l}</button>`).join('');
+    const cls = f => f.who.includes('Claude') || f.who === 'Prompt Writer' ? 'c' : (f.who === '김지용' || f.who === '강민수' || f.who === '선생님 지적') ? 'p' : 'm';
+    const list = data.feed.filter(f => !filt || cls(f) === filt);
+    $('feedN').textContent = list.length + '건';
+    $('feed').innerHTML = list.map(f => `<div class="f ${cls(f)}"><span class="tm">${hm(f.time)}</span><span class="wh">${esc(f.who)}</span>
+      <span><span class="kd">${esc(f.kind)}</span>${f.pkg ? `<a href="./index.html#${esc(f.pkg)}">${esc(f.text)}</a>` : esc(f.text)}${f.state === '완료' ? ' <span class="note">· 완료</span>' : ''}${f.link ? ' · ' + linkOf(f.link) : ''}</span></div>`).join('') || '<div class="note">기록이 없어요.</div>';
+  }
+
+  /* ---------- 이벤트 ---------- */
+  $('who').value = get('who');
+  $('who').onchange = () => { set('who', me()); draw(); ping(); };
+  $('rf').onclick = () => { load(); toast('새로고침'); };
+  $('tStart').onclick = async () => { const t = $('task').value.trim(); if (!t) { toast('하는 일을 한 줄 적어 주세요'); return; } if (await post({ action: 'collabPing', task: t })) { toast('작업 시작으로 표시했어요'); load(); } };
+  $('tEnd').onclick = async () => { if (await post({ action: 'collabPing', end: true })) { $('task').value = ''; toast('작업 끝으로 표시했어요'); load(); } };
+  $('pSend').onclick = async () => {
+    const t = $('pText').value.trim(); if (!t) { toast('내용을 적어 주세요'); return; }
+    if (await post({ action: 'collabPost', kind: $('pKind').value, text: t, link: $('pLink').value.trim() })) { $('pText').value = ''; $('pLink').value = ''; toast('올렸어요'); load(); }
+  };
+  $('open').onclick = async e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const it = b.closest('[data-id]'), reply = it.querySelector('[data-r]').value.trim();
+    if (b.dataset.a === 'reply' && !reply) { toast('답글을 적어 주세요'); return; }
+    if (await post({ action: 'collabDone', id: it.dataset.id, reply, done: b.dataset.a === 'done' })) { toast(b.dataset.a === 'done' ? '완료로 닫았어요' : '답글을 달았어요'); load(); }
+  };
+  $('ff').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; filt = b.dataset.f; draw(); };
+  /* 페이지를 보고 있으면 5분 안 활동으로 표시 (작업 내용은 바꾸지 않음) */
+  async function ping() { if (URL_ && PASS && me() && document.visibilityState === 'visible') { try { await fetch(URL_, { method: 'POST', body: JSON.stringify({ pass: PASS, who: me(), action: 'collabPing' }) }); } catch (e) {} } }
+  if (!URL_) $('demo').style.display = 'block';
+  load(); ping();
+  setInterval(load, 30000); setInterval(ping, 120000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { ping(); load(); } });
+
+  function demo() {
+    return { now: '2026-12-06 18:50', machine: { mode: '자동', status: '생성중', task: '수업 설계 › 윤리와 사상', last: '2026-12-06 18:37' },
+      people: [{ who: '김지용', active: true, task: '시험 패키지 검토', at: '2026-12-06 18:49' }, { who: '강민수', active: false, task: '', at: '2026-12-06 18:02' },
+        { who: '김지용의 Claude', active: true, task: 'v4 개편 시험 확인', at: '2026-12-06 18:48' }, { who: '강민수의 Claude', active: false, task: '', at: '' }],
+      open: [{ id: 'C-1', kind: '결정 필요', who: '김지용', time: '2026-12-06 18:45', text: '시험 3개가 모두 8점이에요. 개정을 다시 켤까요?', link: 'P-261206-182625', reply: [] }],
+      feed: [{ time: '2026-12-06 18:45', who: '김지용', kind: '결정 필요', text: '시험 3개가 모두 8점이에요. 개정을 다시 켤까요?' },
+        { time: '2026-12-06 18:36', who: '프롬프트 머신', kind: '새 패키지', text: '한국사1 – 공납과 대동법 그림 비교 (8점)', pkg: 'P-261206-183652' },
+        { time: '2026-12-06 18:24', who: '김지용의 Claude', kind: '작업', text: '시작: v4 개편 시험 확인' }] };
+  }
+})();
+</script>
+</body>
+</html>
