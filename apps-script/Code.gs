@@ -54,6 +54,7 @@ function doGet(e) {
     if (p.action === 'package') return json_(Object.assign({ ok: true }, { pkg: getPackage_(p.id) }));
     if (p.action === 'board') return json_(Object.assign({ ok: true }, board_(p.limit), { state: state_() }));   // 현황판 (Plus.gs)
     if (p.action === 'collection') return json_(Object.assign({ ok: true }, collection_(p.limit)));   // 추천 컬렉션 (Plus.gs)
+    if (p.action === 'collab') return json_(Object.assign({ ok: true }, collab_()));   // 협업 페이지 (Plus.gs)
     if (p.action === 'bundles') return json_(Object.assign({ ok: true }, bundles_(SpreadsheetApp.getActiveSpreadsheet())));   // 묶음 제안 (Plus.gs v2.8)
     if (p.action === 'packages') return json_(Object.assign({ ok: true }, listPackages_(p.q, p.field, p.limit)));
     return json_(Object.assign({ ok: true }, state_()));
@@ -163,6 +164,10 @@ function doPost(e) {
         SpreadsheetApp.flush();
         return json_(Object.assign({ ok: true }, res, b.id ? { pkg: getPackage_(b.id) } : {}));
       }
+
+      case 'collabPost': return json_(Object.assign({ ok: true }, collabPost_(ss, b)));   // 협업 페이지 (Plus.gs)
+      case 'collabPing': return json_(Object.assign({ ok: true }, collabPing_(ss, b)));
+      case 'collabDone': return json_(Object.assign({ ok: true }, collabDone_(ss, b)));
 
       case 'bundleAccept':
       case 'bundleReject': {   // 현황판 묶음 제안 (Plus.gs v2.8)
@@ -368,6 +373,10 @@ function agent_(ss, r) {
       return reviewSave_(ss, r, now);
     case 'setText':
       return plusSetText_(ss, r, now);   // 읽히는 문장 (Plus.gs v2.9)
+    case 'setFieldTopics':
+      return plusFieldTopics_(ss, r);   // v4 (Plus.gs)
+    case 'colorV4':
+      return plusColorV4_(ss, r);
     default:
       return learnAgent_(ss, r, now, nv);   // 심사·학습노트·개정 (Learn.gs)
   }

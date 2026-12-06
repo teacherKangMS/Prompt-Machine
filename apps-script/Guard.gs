@@ -110,7 +110,7 @@ function guardAgent_(ss, r, now, nv) {
 /* learn 결과에 붙일 요약: 활성 규칙 15개 + 커넥터 이름·장면 */
 function guardForLearn_(ss) {
   let rules = [], conns = [];
-  try { rules = guardActive_(ss, 15); } catch (e) {}
+  try { rules = guardActive_(ss, 15).filter(x => x.심각도 === '높음'); } catch (e) {}   // v4: 높음만
   try {
     const sh = ss.getSheetByName(GUARD.conn);
     if (sh) conns = rows_(sh, 4).filter(x => String(x[0])).map(x => String(x[0]) + ': ' + String(x[1]) + (x[3] ? ' (주의: ' + String(x[3]) + ')' : ''));
