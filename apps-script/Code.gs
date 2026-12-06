@@ -7,7 +7,7 @@
 
 const PASSCODE = '1234';          // ← 대시보드에서 쓸 관리 암호로 바꾸세요 (setupMachine 실행 때 저장됨)
 const TZ = 'Asia/Seoul';
-const VERSION = '2.4';
+const VERSION = '2.5';
 
 const TAB = { field: '분야', pkg: '패키지', log: '실행기록', set: '설정', req: '요청' };
 const SET_HEAD = ['머신모드', '현재상태', '현재작업', '작업시작', '마지막실행', '회차개수'];
@@ -52,6 +52,7 @@ function doGet(e) {
   try {
     const p = (e && e.parameter) || {};
     if (p.action === 'package') return json_(Object.assign({ ok: true }, { pkg: getPackage_(p.id) }));
+    if (p.action === 'collection') return json_(Object.assign({ ok: true }, collection_(p.limit)));   // 추천 컬렉션 (Plus.gs)
     if (p.action === 'packages') return json_(Object.assign({ ok: true }, listPackages_(p.q, p.field, p.limit)));
     return json_(Object.assign({ ok: true }, state_()));
   } catch (err) {
@@ -72,6 +73,7 @@ function doPost(e) {
       const req = typeof b.req === 'string' ? JSON.parse(b.req || '{}') : (b.req || {});
       const out = agent_(SpreadsheetApp.getActiveSpreadsheet(), req);
       SpreadsheetApp.flush();
+      if (['savePackage', 'revisePackage', 'judge'].indexOf(req.op) >= 0) overviewSafe_(SpreadsheetApp.getActiveSpreadsheet());   // 「한눈에」 탭 (Overview.gs)
       return json_({ ok: true, result: out });
     }
     lock.waitLock(10000);
@@ -81,7 +83,7 @@ function doPost(e) {
       case 'setMode':
         if (['자동', '정지'].indexOf(b.mode) < 0) throw new Error('모드 값이 올바르지 않아요');
         mustSheet_(ss, TAB.set).getRange('A2').setValue(b.mode);
-        if (b.mode === '자동') kick_(ss);
+        if (b.mode === '자동') { plusForce_(); kick_(ss); }   // AUTO 직후 틱은 간격과 관계없이 실행
         break;
 
       case 'setBatch': {
@@ -145,6 +147,7 @@ function doPost(e) {
         if (i < 0) throw new Error('패키지를 찾을 수 없어요');
         p.getRange(i, 15).setValue(b.state);
         SpreadsheetApp.flush();
+        overviewSafe_(ss);   // 「한눈에」 탭 (Overview.gs)
         return json_({ ok: true, pkg: getPackage_(b.id) });
       }
 
@@ -251,6 +254,7 @@ function getPackage_(id) {
   const v = pkg.getRange(i, 1, 1, 15).getValues()[0];
   const o = {};
   PKG_HEAD.forEach((h, k) => o[h] = k === 1 ? fmt_(v[k]) : (v[k] === '' ? '' : String(v[k])));
+  plusRead_(pkg, i, o);   // 미리보기 (Plus.gs)
   if (typeof LEARN !== 'undefined') {   // 심사·개정 칸 (Learn.gs)
     const w = pkg.getLastColumn(), head = pkg.getRange(1, 1, 1, w).getValues()[0].map(String), row = pkg.getRange(i, 1, 1, w).getValues()[0];
     LEARN.cols.forEach(h => { const k = head.indexOf(h); if (k >= 0) o[h] = k === head.indexOf('심사일시') ? fmt_(row[k]) : String(row[k] === undefined ? '' : row[k]); });
@@ -277,12 +281,13 @@ function agent_(ss, r) {
         생성수: parseInt(x[5], 10) || 0, 마지막생성: fmt_(x[6]), 최근세부주제: String(x[7] || '') }));
       return { 지금: now,
         설정: { 머신모드: String(sv[0]), 현재상태: String(sv[1]), 현재작업: String(sv[2]), 작업시작: fmt_(sv[3]), 마지막실행: fmt_(sv[4]), 회차개수: parseInt(sv[5], 10) || 1 },
-        대기요청: reqs, 분야: fields };
+        대기요청: reqs, 분야: fields, 자동: plusAuto_(sv) };
     }
     case 'setStatus': {
       const sh = mustSheet_(ss, TAB.set);
       const col = { 현재상태: 2, 현재작업: 3, 작업시작: 4, 마지막실행: 5 };
       Object.keys(col).forEach(k => { if (k in r) sh.getRange(2, col[k]).setValue(nv(r[k])); });
+      if ('마지막실행' in r && nv(r.마지막실행)) plusUnforce_();
       return { 완료: true };
     }
     case 'updateRequest': {
@@ -304,6 +309,7 @@ function agent_(ss, r) {
       const rg = p.getRange(at, 1, 1, row.length);
       rg.setNumberFormat('@');            // '='로 시작하는 글이 수식이 되지 않게
       rg.setValues([row]);
+      plusWrite_(p, at, v);               // 미리보기 (Plus.gs)
       return { ID: id };
     }
     case 'fieldDone': {

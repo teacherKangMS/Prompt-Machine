@@ -96,6 +96,7 @@ function learnAgent_(ss, r, now, nv) {
       const v = r.패키지 || {};
       const keep = { ID: 1, 생성일시: 1, 상태: 1 };
       PKG_HEAD.forEach((k, j) => { if (!keep[k] && v[k] !== undefined && String(v[k]).trim() !== '') p.getRange(i, j + 1).setNumberFormat('@').setValue(String(v[k])); });
+      plusWrite_(p, i, v);   // 미리보기 (Plus.gs)
       const log = String(old[C['개정기록'] - 1] || '');
       const line = now + ' r' + revNo + ': ' + nv(r.개정요약 || '개정');
       [['개정차수', String(revNo)], ['개정기록', (log ? log + '\n' : '') + line], ['심사점수', ''], ['감점사유', ''], ['교훈', ''], ['심사일시', '']]
