@@ -718,7 +718,7 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);padding
   function splitKnowledge(instr) {
     const t = String(instr || ''), mk = t.search(/【\s*프로젝트에\s*올릴\s*지식\s*파일\s*】/);
     const main = (mk >= 0 ? t.slice(0, mk) : t).trim(), sect = mk >= 0 ? t.slice(mk) : '';
-    const files = [], re = /^[ \t]*={3,}\s*파일\s*[:：]\s*(.+?)\s*={3,}[ \t]*$/gm; let m, last = null;
+    const files = [], re = /^[ \t]*=+\s*파일\s*[:：]\s*(.+?)\s*=+[ \t]*$/gm; let m, last = null;
     while ((m = re.exec(sect))) { if (last) last.body = sect.slice(last.end, m.index); last = { name: m[1], end: re.lastIndex }; files.push(last); }
     if (last) last.body = sect.slice(last.end);
     const out = files.map(f => ({ name: /\.\w{2,4}$/.test(f.name) ? f.name : f.name + '.txt', body: String(f.body || '').trim() + '\n' })).filter(f => f.body.trim());
