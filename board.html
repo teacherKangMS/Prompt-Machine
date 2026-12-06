@@ -67,7 +67,12 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
 .sc.hi{color:var(--grn);border-color:var(--grn)}.sc.lo{color:var(--mag);border-color:var(--mag)}
 .tag{border:1px solid var(--line);padding:1px 6px}
 
-.tri{font-size:11px;padding:1px 6px;border:1px solid}.tri.t0{color:#ff5c5c;border-color:#ff5c5c}.tri.t1{color:#ffb347;border-color:#ffb347}.tri.t2{color:var(--grn);border-color:var(--grn)}.tri.t3{color:#b78cff;border-color:#b78cff}
+.tri{font-size:11px;padding:1px 6px;border:1px solid}.tri.t0{color:#ff5c5c;border-color:#ff5c5c}.tri.t1{color:#ffb347;border-color:#ffb347}.tri.t2{color:var(--grn);border-color:var(--grn)}.tri.t3{color:#b78cff;border-color:#b78cff}.tri.t4{color:var(--yel);border-color:var(--yel)}
+.bund{border:1px solid #b78cff;background:#100c18;padding:12px 14px;margin:14px 0}.bund h3{margin:0 0 4px;font-size:14px;color:#b78cff;letter-spacing:.5px}
+.bund .rv{font-size:12px;color:var(--dim);margin-bottom:8px}.bcard{border-top:1px dashed #3a2f55;padding:10px 0}.bcard:first-of-type{border-top:0}
+.bcard .nm{font-weight:700;font-size:14px}.bcard .fl{font-size:12px;color:var(--cyan);margin:3px 0}.bcard .wy{font-size:13px;line-height:1.6}
+.bcard .src{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.bcard .src button{font-size:11px;background:none;border:1px solid #3a2f55;color:var(--txt);padding:1px 6px;cursor:pointer}
+.bcard .act{display:flex;gap:6px;margin-top:6px}.bcard .act .btn{font-size:12px;padding:4px 10px}
 .why{border-left:3px solid #ffb347;background:#14100a;padding:10px 14px;font-size:13px;line-height:1.6;margin-top:14px}
 .tag.used{color:var(--grn);border-color:var(--grn)}.tag.drop{color:var(--dim)}.tag.pv{color:var(--yel);border-color:rgba(249,240,2,.5)}
 .empty{grid-column:1/-1;text-align:center;color:var(--dim);padding:60px;font-family:var(--mono)}
@@ -133,10 +138,11 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
   <div class="stats">
     <div class="st"><div class="n" id="sAll">-</div><div class="l">쌓인 결과물</div></div>
     <div class="st c"><div class="n" id="sToday">-</div><div class="l">오늘 만든 것</div></div>
-    <div class="st y"><div class="n" id="sPick">-</div><div class="l">★ 추천 (8점↑·사용함)</div></div>
+    <div class="st y"><div class="n" id="sPick">-</div><div class="l">★ 추천 (8점↑·검수 추천·사용함)</div></div>
     <div class="st"><div class="n" id="sAvg">-</div><div class="l">평균 심사점수 /10</div></div>
     <div class="st m"><div class="n" id="sPrev">-</div><div class="l">미리보기 있는 것</div></div>
   </div>
+  <div class="bund" id="bund" style="display:none"></div>
   <div class="tools" id="kinds"></div>
   <div class="tools">
     <input id="q" placeholder="제목 · 주제 · 결과물 검색" autocomplete="off">
@@ -160,7 +166,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
   const KINDS = ['자료', '진행', '설계', '업무 흐름', '모음', '분석'];
   const KC = { '자료': 'var(--k-자료)', '진행': 'var(--k-진행)', '설계': 'var(--k-설계)', '업무 흐름': 'var(--k-업무)', '모음': 'var(--k-모음)', '분석': 'var(--k-분석)', '': 'var(--k-없음)' };
   let items = [], kind = '', pickOnly = false, shown = 36, known = null, tri = '';
-  const TRI = ['강력 삭제 권유', '삭제 고려', '유지', '통합됨'], TC = t => 't' + TRI.indexOf(t);
+  const TRI = ['강력 삭제 권유', '삭제 고려', '유지', '통합됨', '추천'], TC = t => 't' + TRI.indexOf(t);
 
   /* ---------- 갈래 추정: 결과물 칸 "갈래 › …"가 있으면 그대로, 없으면 내용으로 짐작 ---------- */
   function kindOf(r) {
@@ -177,7 +183,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
     return '';
   }
   const outText = r => String(r.output || '').replace(/^\s*(자료|진행|설계|업무\s*흐름|모음|분석)\s*[›>]\s*/, '');
-  const isPick = r => r.state === '사용함' || (r.judge !== '' && +r.judge >= 8);
+  const isPick = r => r.state === '사용함' || r.triage === '추천' || (r.judge !== '' && +r.judge >= 8);
   const rel = t => { const d = new Date(String(t).replace(' ', 'T') + ':00+09:00'); const m = Math.round((Date.now() - d) / 60000);
     return isNaN(m) ? t : m < 1 ? '방금' : m < 60 ? m + '분 전' : m < 1440 ? Math.floor(m / 60) + '시간 전' : String(t).slice(5, 10); };
   const toast = m => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); };
@@ -200,6 +206,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
       $('live').classList.toggle('on', busy);
       $('now').textContent = busy ? `지금 만드는 중: ${s.task || '-'}` : `대기 중 · 모드 ${s.mode || '-'} · 마지막 실행 ${s.lastRun || '-'}`;
       draw();
+      loadBundles();
     } catch (e) { $('ldot').style.background = 'var(--mag)'; $('ltxt').textContent = '연결 실패: ' + e.message; }
   }
 
@@ -216,7 +223,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
     $('fd').innerHTML = '<option value="">모든 분야</option>' + fds.map(f => `<option ${f === cur ? 'selected' : ''}>${esc(f)}</option>`).join('');
     const tc = t => items.filter(r => r.triage === t).length;
     $('tris').innerHTML = items.some(r => r.triage) ? '<span class="note" style="margin-right:4px">정리 제안</span>' + [['', '전체']].concat(TRI.map(t => [t, t])).concat([['-', '미분류']])
-      .map(([k, l]) => `<button class="kchip ${tri === k ? 'act' : ''}" data-t="${esc(k)}" style="--kc:${k === '강력 삭제 권유' ? '#ff5c5c' : k === '삭제 고려' ? '#ffb347' : k === '유지' ? 'var(--grn)' : k === '통합됨' ? '#b78cff' : 'var(--cyan)'}">${esc(l)} <span class="c">${k ? (k === '-' ? items.filter(r => !r.triage).length : tc(k)) : items.length}</span></button>`).join('') : '';
+      .map(([k, l]) => `<button class="kchip ${tri === k ? 'act' : ''}" data-t="${esc(k)}" style="--kc:${k === '강력 삭제 권유' ? '#ff5c5c' : k === '삭제 고려' ? '#ffb347' : k === '유지' ? 'var(--grn)' : k === '통합됨' ? '#b78cff' : k === '추천' ? 'var(--yel)' : 'var(--cyan)'}">${esc(l)} <span class="c">${k ? (k === '-' ? items.filter(r => !r.triage).length : tc(k)) : items.length}</span></button>`).join('') : '';
     const q = $('q').value.trim().toLowerCase(), fd = $('fd').value;
     const list = items.filter(r => (!kind || (kind === '?' ? !r.kind : r.kind === kind)) && (!fd || r.field === fd) && (!pickOnly || isPick(r)) && (!tri || (tri === '-' ? !r.triage : r.triage === tri))
       && (!q || (r.title + r.topic + r.output + r.field + r.id).toLowerCase().includes(q)));
@@ -309,6 +316,41 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
       $('pv').querySelectorAll('[data-cp]').forEach(b => b.onclick = () => copy(S.st[+b.dataset.cp].raw));
     } catch (e) { $('pv').innerHTML = `<div class="note">불러오지 못했어요: ${esc(e.message)}</div>`; }
   }
+  /* ---------- 묶음 제안 (v2.8 정기 검수): 제안만 보여 주고, 「합치기 요청」을 눌러야 대기열에 들어간다 ---------- */
+  let bundles = [];
+  async function loadBundles() {
+    try { const j = await api('bundles'); bundles = j.items || []; drawBundles(j.review || {}); } catch (e) { $('bund').style.display = 'none'; }
+  }
+  function drawBundles(rv) {
+    const open_ = bundles.filter(b => b.state === '제안');
+    const done = bundles.length - open_.length;
+    const pass = get('pass');
+    const line = rv.기준 ? `정기 검수: ${rv.기준}마다 · 지난 검수 뒤 새 패키지 ${rv.새패키지 ?? '-'}개 · 마지막 검수 ${esc(rv.마지막검수 || '-')}${rv.차례 ? ' · <b style="color:var(--yel)">다음 틱에 검수</b>' : ''}` : '';
+    if (!open_.length && !line) { $('bund').style.display = 'none'; return; }
+    $('bund').style.display = 'block';
+    $('bund').innerHTML = `<h3>▤ 묶음 제안 ${open_.length ? open_.length + '건' : ''}</h3><div class="rv">${line}${done ? ` · 처리한 제안 ${done}건` : ''}</div>` +
+      (open_.length ? open_.map(b => `<div class="bcard" data-b="${esc(b.id)}">
+        <div class="nm">이렇게 묶어 보는 건 어떨까요? — ${esc(b.name)}</div>
+        ${b.flow ? `<div class="fl">흐름: ${esc(b.flow)}</div>` : ''}
+        <div class="wy">${esc(b.why)}</div>
+        <div class="src">${b.sources.split(';').filter(Boolean).map(id => { const r = items.find(x => x.id === id); return `<button data-o="${esc(id)}">${esc(r ? r.title : id)}</button>`; }).join('')}</div>
+        <div class="act">${pass ? `<button class="btn" data-a="bundleAccept">합치기 요청</button><button class="btn" data-a="bundleReject">보류</button>` : '<span class="note">관제실에서 관리 암호를 넣어 두면 여기서 바로 고를 수 있어요</span>'}<span class="note">${esc(b.field)} · ${esc(b.time)}</span></div>
+      </div>`).join('') : '<div class="note">지금 남은 묶음 제안은 없어요.</div>');
+  }
+  $('bund').onclick = async e => {
+    const o = e.target.closest('[data-o]'); if (o) { open(o.dataset.o); return; }
+    const a = e.target.closest('[data-a]'); if (!a) return;
+    const id = a.closest('[data-b]').dataset.b;
+    if (!URL_) { toast('데모 모드예요'); return; }
+    a.disabled = true;
+    try {
+      const r = await fetch(URL_, { method: 'POST', body: JSON.stringify({ action: a.dataset.a, pass: get('pass'), id }) }).then(x => x.json());
+      if (!r.ok) throw new Error(r.error || '실패');
+      bundles = r.items || bundles; drawBundles(r.review || {});
+      toast(r.상태 === '수락' ? '합치기 요청을 대기열에 넣었어요' : '보류했어요');
+    } catch (err) { toast(err.message); a.disabled = false; }
+  };
+
   async function copy(t) { try { await navigator.clipboard.writeText(t || ''); toast('복사했어요'); } catch (e) { toast('복사가 막혔어요'); } }
 
   /* ---------- 이벤트 ---------- */
@@ -340,6 +382,8 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
       { id: 'P-261206-143000', time: '2026-12-06 14:30', field: '업무 자동화', topic: '행사 신청', title: '제목만 쓰면 채워지는 행사 신청', output: '업무 흐름 › 신청 수합과 안내문', judge: 8, state: '생성됨', preview: true, rev: 0,
         sum: '신청자가 이름 기호와 프로그램만 고르면 명단 정리, 정원 확인, 안내문 초안까지 이어집니다.' }
     ];
+    if (action === 'bundles') return { ok: true, review: { 기준: '새 패키지 20개 또는 7일', 새패키지: 12, 마지막검수: '2026-12-06 17:30', 차례: false },
+      items: [{ id: 'B-261206-1730-1', time: '2026-12-06 17:30', name: '설계 › 학기 수행평가 한 바퀴', field: '수업 설계', sources: 'P-261206-171500;P-261206-161000', flow: '과제·루브릭 설계 → 문항 은행 → 피드백 → 관찰 기록', why: '수행평가 설계와 서술형 문항 은행은 같은 성취기준을 쓰고, 앞의 결과가 뒤의 입력이 됩니다.', state: '제안' }] };
     if (action === 'board') return { ok: true, items: D, total: D.length, state: { now: '2026-12-06 17:20', settings: { mode: '자동', status: '생성중', task: '수업 설계 › 16주 탐구 프로젝트', lastRun: '2026-12-06 16:20' } } };
     const r = D.find(x => x.id === p.id) || D[0];
     return { ok: true, pkg: { ID: r.id, 제목: r.title, 분야: r.field, 세부주제: r.topic, 생성일시: r.time, 심사점수: r.judge, 결과물: r.output, 요약설명: r.sum,

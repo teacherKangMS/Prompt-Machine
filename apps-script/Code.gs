@@ -54,6 +54,7 @@ function doGet(e) {
     if (p.action === 'package') return json_(Object.assign({ ok: true }, { pkg: getPackage_(p.id) }));
     if (p.action === 'board') return json_(Object.assign({ ok: true }, board_(p.limit), { state: state_() }));   // 현황판 (Plus.gs)
     if (p.action === 'collection') return json_(Object.assign({ ok: true }, collection_(p.limit)));   // 추천 컬렉션 (Plus.gs)
+    if (p.action === 'bundles') return json_(Object.assign({ ok: true }, bundles_(SpreadsheetApp.getActiveSpreadsheet())));   // 묶음 제안 (Plus.gs v2.8)
     if (p.action === 'packages') return json_(Object.assign({ ok: true }, listPackages_(p.q, p.field, p.limit)));
     return json_(Object.assign({ ok: true }, state_()));
   } catch (err) {
@@ -74,7 +75,7 @@ function doPost(e) {
       const req = typeof b.req === 'string' ? JSON.parse(b.req || '{}') : (b.req || {});
       const out = agent_(SpreadsheetApp.getActiveSpreadsheet(), req);
       SpreadsheetApp.flush();
-      if (['savePackage', 'revisePackage', 'judge', 'triage'].indexOf(req.op) >= 0) overviewSafe_(SpreadsheetApp.getActiveSpreadsheet());   // 「한눈에」 탭 (Overview.gs)
+      if (['savePackage', 'revisePackage', 'judge', 'triage', 'reviewSave'].indexOf(req.op) >= 0) overviewSafe_(SpreadsheetApp.getActiveSpreadsheet());   // 「한눈에」 탭 (Overview.gs)
       return json_({ ok: true, result: out });
     }
     lock.waitLock(10000);
@@ -161,6 +162,14 @@ function doPost(e) {
         const res = guardAddRule_(ss, { 금지: why, 이유: '선생님이 대시보드에서 현장 부적합으로 표시', 근거: String(b.id || ''), 출처: GUARD.teacher, 심각도: b.severity === '보통' ? '보통' : '높음' }, fmt_(new Date()));
         SpreadsheetApp.flush();
         return json_(Object.assign({ ok: true }, res, b.id ? { pkg: getPackage_(b.id) } : {}));
+      }
+
+      case 'bundleAccept':
+      case 'bundleReject': {   // 현황판 묶음 제안 (Plus.gs v2.8)
+        const res = bundleDecide_(ss, b);
+        SpreadsheetApp.flush();
+        if (res.요청ID) kick_(ss);
+        return json_(Object.assign({ ok: true }, res, bundles_(ss)));
       }
 
       default:
@@ -286,7 +295,7 @@ function agent_(ss, r) {
         생성수: parseInt(x[5], 10) || 0, 마지막생성: fmt_(x[6]), 최근세부주제: String(x[7] || '') }));
       return { 지금: now,
         설정: { 머신모드: String(sv[0]), 현재상태: String(sv[1]), 현재작업: String(sv[2]), 작업시작: fmt_(sv[3]), 마지막실행: fmt_(sv[4]), 회차개수: parseInt(sv[5], 10) || 1 },
-        대기요청: reqs, 분야: fields, 자동: plusAuto_(sv) };
+        대기요청: reqs, 분야: fields, 자동: plusAuto_(sv), 검수: reviewState_(ss) };
     }
     case 'setStatus': {
       const sh = mustSheet_(ss, TAB.set);
@@ -353,6 +362,10 @@ function agent_(ss, r) {
       return getPackage_(r.ID);
     case 'triage':
       return plusTriage_(ss, r);   // 정리 제안 (Plus.gs)
+    case 'reviewPack':
+      return reviewPack_(ss);      // 정기 검수 (Plus.gs v2.8)
+    case 'reviewSave':
+      return reviewSave_(ss, r, now);
     default:
       return learnAgent_(ss, r, now, nv);   // 심사·학습노트·개정 (Learn.gs)
   }
