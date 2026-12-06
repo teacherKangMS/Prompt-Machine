@@ -67,7 +67,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
 .sc.hi{color:var(--grn);border-color:var(--grn)}.sc.lo{color:var(--mag);border-color:var(--mag)}
 .tag{border:1px solid var(--line);padding:1px 6px}
 
-.tri{font-size:11px;padding:1px 6px;border:1px solid}.tri.t0{color:#ff5c5c;border-color:#ff5c5c}.tri.t1{color:#ffb347;border-color:#ffb347}.tri.t2{color:var(--grn);border-color:var(--grn)}
+.tri{font-size:11px;padding:1px 6px;border:1px solid}.tri.t0{color:#ff5c5c;border-color:#ff5c5c}.tri.t1{color:#ffb347;border-color:#ffb347}.tri.t2{color:var(--grn);border-color:var(--grn)}.tri.t3{color:#b78cff;border-color:#b78cff}
 .why{border-left:3px solid #ffb347;background:#14100a;padding:10px 14px;font-size:13px;line-height:1.6;margin-top:14px}
 .tag.used{color:var(--grn);border-color:var(--grn)}.tag.drop{color:var(--dim)}.tag.pv{color:var(--yel);border-color:rgba(249,240,2,.5)}
 .empty{grid-column:1/-1;text-align:center;color:var(--dim);padding:60px;font-family:var(--mono)}
@@ -160,7 +160,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
   const KINDS = ['자료', '진행', '설계', '업무 흐름', '모음', '분석'];
   const KC = { '자료': 'var(--k-자료)', '진행': 'var(--k-진행)', '설계': 'var(--k-설계)', '업무 흐름': 'var(--k-업무)', '모음': 'var(--k-모음)', '분석': 'var(--k-분석)', '': 'var(--k-없음)' };
   let items = [], kind = '', pickOnly = false, shown = 36, known = null, tri = '';
-  const TRI = ['강력 삭제 권유', '삭제 고려', '유지'], TC = t => 't' + TRI.indexOf(t);
+  const TRI = ['강력 삭제 권유', '삭제 고려', '유지', '통합됨'], TC = t => 't' + TRI.indexOf(t);
 
   /* ---------- 갈래 추정: 결과물 칸 "갈래 › …"가 있으면 그대로, 없으면 내용으로 짐작 ---------- */
   function kindOf(r) {
@@ -216,7 +216,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
     $('fd').innerHTML = '<option value="">모든 분야</option>' + fds.map(f => `<option ${f === cur ? 'selected' : ''}>${esc(f)}</option>`).join('');
     const tc = t => items.filter(r => r.triage === t).length;
     $('tris').innerHTML = items.some(r => r.triage) ? '<span class="note" style="margin-right:4px">정리 제안</span>' + [['', '전체']].concat(TRI.map(t => [t, t])).concat([['-', '미분류']])
-      .map(([k, l]) => `<button class="kchip ${tri === k ? 'act' : ''}" data-t="${esc(k)}" style="--kc:${k === '강력 삭제 권유' ? '#ff5c5c' : k === '삭제 고려' ? '#ffb347' : k === '유지' ? 'var(--grn)' : 'var(--cyan)'}">${esc(l)} <span class="c">${k ? (k === '-' ? items.filter(r => !r.triage).length : tc(k)) : items.length}</span></button>`).join('') : '';
+      .map(([k, l]) => `<button class="kchip ${tri === k ? 'act' : ''}" data-t="${esc(k)}" style="--kc:${k === '강력 삭제 권유' ? '#ff5c5c' : k === '삭제 고려' ? '#ffb347' : k === '유지' ? 'var(--grn)' : k === '통합됨' ? '#b78cff' : 'var(--cyan)'}">${esc(l)} <span class="c">${k ? (k === '-' ? items.filter(r => !r.triage).length : tc(k)) : items.length}</span></button>`).join('') : '';
     const q = $('q').value.trim().toLowerCase(), fd = $('fd').value;
     const list = items.filter(r => (!kind || (kind === '?' ? !r.kind : r.kind === kind)) && (!fd || r.field === fd) && (!pickOnly || isPick(r)) && (!tri || (tri === '-' ? !r.triage : r.triage === tri))
       && (!q || (r.title + r.topic + r.output + r.field + r.id).toLowerCase().includes(q)));

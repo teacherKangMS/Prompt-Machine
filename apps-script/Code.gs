@@ -11,7 +11,7 @@ const VERSION = '2.6';
 
 const TAB = { field: '분야', pkg: '패키지', log: '실행기록', set: '설정', req: '요청' };
 const SET_HEAD = ['머신모드', '현재상태', '현재작업', '작업시작', '마지막실행', '회차개수'];
-const REQ_HEAD = ['요청ID', '요청일시', '분야ID', '분야', '개수', '상태', '처리일시', '결과ID'];
+const REQ_HEAD = ['요청ID', '요청일시', '분야ID', '분야', '개수', '상태', '처리일시', '결과ID', '주제', '원본'];
 const PKG_HEAD = ['ID', '생성일시', '분야', '세부주제', '제목', '요약설명', '구현방식', '클로드용프롬프트',
   '프로젝트지침', '스킬', '커넥터도구', '설명서', '품질점수', '실행방식', '상태'];
 
@@ -127,8 +127,11 @@ function doPost(e) {
         const hit = f.getRange(i, 1, 1, 2).getValues()[0];
         const n = Math.max(1, Math.min(3, parseInt(b.count, 10) || 1));
         const now = new Date();
-        const id = 'R-' + Utilities.formatDate(now, TZ, 'yyMMdd-HHmmss');
-        mustSheet_(ss, TAB.req).appendRow([id, fmt_(now), String(hit[0]), String(hit[1]), n, '대기', '', '']);
+        const q = mustSheet_(ss, TAB.req);
+        let id = 'R-' + Utilities.formatDate(now, TZ, 'yyMMdd-HHmmss');
+        while (findRow_(q, 1, id) > 0) id += 'a';
+        if (b.topic && String(q.getRange(1, 9).getValue()) !== '주제') q.getRange(1, 9, 1, 2).setValues([['주제', '원본']]).setFontWeight('bold');
+        q.appendRow([id, fmt_(now), String(hit[0]), String(hit[1]), n, '대기', '', '', String(b.topic || ''), String(b.sources || '')]);   // 주제·원본: 학기 패키지로 합칠 때
         SpreadsheetApp.flush();
         kick_(ss);
         break;
@@ -273,10 +276,11 @@ function agent_(ss, r) {
   switch (r.op) {
     case 'state': {
       const sv = mustSheet_(ss, TAB.set).getRange(2, 1, 1, 6).getValues()[0];
-      const reqs = rows_(ss.getSheetByName(TAB.req), 8)
+      const reqs = rows_(ss.getSheetByName(TAB.req), 10)
         .filter(x => String(x[0]) && String(x[5]) === '대기')
-        .map(x => ({ 요청ID: String(x[0]), 요청일시: fmt_(x[1]), 분야ID: String(x[2]), 분야: String(x[3]), 개수: parseInt(x[4], 10) || 1 }))
-        .sort((a, b) => a.요청일시 < b.요청일시 ? -1 : 1);
+        .map(x => Object.assign({ 요청ID: String(x[0]), 요청일시: fmt_(x[1]), 분야ID: String(x[2]), 분야: String(x[3]), 개수: parseInt(x[4], 10) || 1 },
+          String(x[8] || '') ? { 주제: String(x[8]), 원본: String(x[9] || '') } : {}))
+        .sort((a, b) => a.요청ID < b.요청ID ? -1 : 1);
       const fields = rows_(ss.getSheetByName(TAB.field), 8).filter(x => String(x[0])).map(x => ({
         분야ID: String(x[0]), 분야: String(x[1]), 세부주제후보: String(x[2]), 대상: String(x[3]), 활성: String(x[4]),
         생성수: parseInt(x[5], 10) || 0, 마지막생성: fmt_(x[6]), 최근세부주제: String(x[7] || '') }));
