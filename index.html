@@ -612,17 +612,22 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--line2);padding
   }
 
   /* ================= VIEWER ================= */
-  const TABS = [['클로드용프롬프트', '프롬프트', 'm'], ['프로젝트지침', '프로젝트 지침', 'm'], ['스킬', '스킬', 'm'], ['커넥터도구', '커넥터·도구', 'k'], ['설명서', '설명서', 'k'], ['구현방식', '구현방식', 'k']];
+  const TABS = [['클로드용프롬프트', '프롬프트', 'm'], ['프로젝트지침', '프로젝트 지침', 'm'], ['스킬', '스킬', 'm'], ['커넥터도구', '커넥터·도구', 'k'], ['설명서', '설명서', 'k'], ['구현방식', '구현방식', 'k'], ['_심사', '심사·개정', 'k']];
   async function openPkg(id) {
     openModal('mView'); $('vTitle').textContent = '불러오는 중…'; $('vPre').textContent = ''; $('vSum').textContent = ''; $('vTabs').innerHTML = '';
     try { const j = await api('package', { id }); view = j.pkg; vTab = 0; drawView(); }
     catch (e) { toast(e.message, 'err'); closeModal('mView'); }
   }
   function drawView() {
-    const p = view, sc = +p['품질점수'] || 0;
+    const p = view, js = p['심사점수'] !== undefined && p['심사점수'] !== '' ? +p['심사점수'] : null, sc = +p['품질점수'] || 0;
+    p['_심사'] = js === null && !p['개정기록'] ? '아직 심사 전이에요. 다음 회차 유지보수에서 다른 모델이 엄격하게 채점해요.' :
+      [`심사점수: ${js === null ? '재심사 대기' : js + ' / 10'}   (자체 품질점수 ${sc || '-'} / 8)`, `결과유형: ${p['결과유형'] || '-'}`, `감점사유: ${p['감점사유'] || '없음'}`, `교훈: ${p['교훈'] || '-'}`, `심사일시: ${p['심사일시'] || '-'}`,
+       '', `개정 ${p['개정차수'] || 0}회`, p['개정기록'] || ''].join('\n');
     $('vId').textContent = p.ID; $('vTitle').textContent = p['제목'] || '(제목 없음)';
     $('vMeta').textContent = [p['분야'], p['세부주제'], p['생성일시'], p['실행방식']].filter(Boolean).join(' · ');
-    $('vScore').textContent = sc ? sc + '/8' : '-'; $('vScore').className = 'sc ' + (sc >= 7 ? 'hi' : sc && sc < 6 ? 'lo' : '');
+    if (js !== null) { $('vScore').textContent = js + '/10'; $('vScore').title = '다른 모델의 엄격 심사점수'; $('vScore').className = 'sc ' + (js >= 8 ? 'hi' : js < 6 ? 'lo' : ''); }
+    else { $('vScore').textContent = sc ? sc + '/8' : '-'; $('vScore').title = '자체 품질점수(심사 전)'; $('vScore').className = 'sc ' + (sc >= 7 ? 'hi' : sc && sc < 6 ? 'lo' : ''); }
+    if (+p['개정차수'] > 0) $('vMeta').textContent += ' · 개정 ' + p['개정차수'] + '회';
     $('vSum').textContent = p['요약설명'] || '요약 없음';
     $('vTabs').innerHTML = TABS.map((t, i) => { const v = String(p[t[0]] || ''); const na = !v || /^해당\s*없음/.test(v);
       return `<button class="tab ${i === vTab ? 'act' : ''} ${na ? 'na' : ''}" data-tab="${i}">${esc(t[1])}</button>`; }).join('');

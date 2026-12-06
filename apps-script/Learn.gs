@@ -172,8 +172,24 @@ function learnCompute_(ss) {
     judgedN: used.length, avg: used.length ? Math.round(used.reduce((s, x) => s + eff(x), 0) / used.length * 10) / 10 : null };
 }
 
+/* 개정된 예전 행(v3 이전 ID)도 새 데이터 색(금빛 2톤)으로 칠하는 조건부 서식을 한 번 추가 */
+function learnColor_(p, C) {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty('LEARN_COLOR') === '1') return;
+  const col = p.getRange(1, C['개정차수']).getA1Notation().replace(/\d+/g, '');
+  const rng = [p.getRange('A2:' + col + '1000')];
+  const f = (even) => `=AND($A2<"${LEARN.since}",$${col}2<>"",${even ? 'ISEVEN' : 'ISODD'}(ROW()))`;
+  const rules = [
+    SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(f(true)).setBackground('#EDE3CC').setRanges(rng).build(),
+    SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(f(false)).setBackground('#F5EEDD').setFontColor('#000000').setRanges(rng).build()
+  ].concat(p.getConditionalFormatRules());
+  p.setConditionalFormatRules(rules);
+  props.setProperty('LEARN_COLOR', '1');
+}
+
 /* 「학습노트」 탭을 통째로 다시 쓴다 (사람이 보는 용도, 에이전트는 op learn 으로 읽음) */
 function learnRebuild_(ss) {
+  try { const p = mustSheet_(ss, TAB.pkg); learnColor_(p, learnCols_(p)); } catch (e) { Logger.log('색 규칙: ' + e); }
   const L = learnCompute_(ss);
   let sh = ss.getSheetByName(LEARN.tab);
   if (!sh) sh = ss.insertSheet(LEARN.tab);

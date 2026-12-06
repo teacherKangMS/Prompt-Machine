@@ -243,6 +243,10 @@ function getPackage_(id) {
   const v = pkg.getRange(i, 1, 1, 15).getValues()[0];
   const o = {};
   PKG_HEAD.forEach((h, k) => o[h] = k === 1 ? fmt_(v[k]) : (v[k] === '' ? '' : String(v[k])));
+  if (typeof LEARN !== 'undefined') {   // 심사·개정 칸 (Learn.gs)
+    const w = pkg.getLastColumn(), head = pkg.getRange(1, 1, 1, w).getValues()[0].map(String), row = pkg.getRange(i, 1, 1, w).getValues()[0];
+    LEARN.cols.forEach(h => { const k = head.indexOf(h); if (k >= 0) o[h] = k === head.indexOf('심사일시') ? fmt_(row[k]) : String(row[k] === undefined ? '' : row[k]); });
+  }
   return o;
 }
 
