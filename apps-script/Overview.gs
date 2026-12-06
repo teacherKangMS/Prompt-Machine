@@ -25,7 +25,7 @@ function refreshOverview_(ss) {
   const live = rows.filter(r => String(r[0]) && String(r[K.state]) !== '폐기');
   const judged = live.filter(r => K.judge >= 0 && num(r[K.judge]) !== null);
   const avg = a => a.length ? Math.round(a.reduce((s, r) => s + num(r[K.judge]), 0) / a.length * 10) / 10 : '-';
-  const isPick = r => String(r[K.state]) === '사용함' || (K.judge >= 0 && num(r[K.judge]) >= OV.pick);
+  const isPick = r => String(r[K.state]) === '사용함' || (K.tri >= 0 && String(r[K.tri]) === '추천') || (K.judge >= 0 && num(r[K.judge]) >= OV.pick);
   const rulesSh = ss.getSheetByName('금지규칙');
   const activeRules = rulesSh && rulesSh.getLastRow() > 1 ? rulesSh.getRange(2, 9, rulesSh.getLastRow() - 1, 1).getValues().filter(x => String(x[0]) === '활성').length : 0;
 
