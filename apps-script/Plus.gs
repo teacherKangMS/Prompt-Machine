@@ -353,7 +353,7 @@ function plusColorV4_(ss, r) {
  * ==================================================================== */
 const COLLAB = {
   people: ['김지용', '강민수', '김지용의 Claude', '강민수의 Claude'],
-  kinds: ['메모', '작업', '확인 요청', '결정 필요'], activeMin: 5, keep: 150, chunk: 8000
+  kinds: ['메모', '작업', '확인 요청', '결정 필요', '인계'], activeMin: 5, keep: 150, chunk: 8000
 };
 
 function collabLoad_() {
@@ -394,7 +394,7 @@ function collabPost_(ss, b) {
   let id = 'C-' + Utilities.formatDate(now, TZ, 'yyMMdd-HHmmss');
   while (list.some(x => x.id === id)) id += 'a';
   const open = kind === '확인 요청' || kind === '결정 필요';
-  list.push({ id: id, time: fmt_(now), who: who, kind: kind, text: text.slice(0, 800), link: String(b.link || '').slice(0, 300), state: open ? '열림' : '', reply: [] });
+  list.push({ id: id, time: fmt_(now), who: who, kind: kind, text: text.slice(0, kind === '인계' ? 3000 : 800), link: String(b.link || '').slice(0, 300), state: open ? '열림' : '', reply: [] });
   collabSave_(list);
   collabTouch_(who, kind === '작업' ? null : null);
   return { id: id };

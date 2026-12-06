@@ -72,6 +72,15 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
 .kchip{cursor:pointer;border:1px solid var(--line);background:transparent;padding:4px 10px;font-size:12px}
 .kchip.act{border-color:var(--cyan);color:var(--cyan)}
 .note{font-size:12px;color:var(--dim)}
+.hand{border:1px solid var(--yel);background:linear-gradient(90deg,rgba(249,240,2,.06),rgba(13,13,24,.85));padding:14px;margin-bottom:16px}
+.hand h2{font-family:var(--disp);font-size:13px;letter-spacing:.15em;color:var(--yel);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.hand .hb{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
+.hand .last{white-space:pre-wrap;font-size:13px;line-height:1.6;background:#05050a;border:1px solid var(--line);padding:10px 12px;max-height:260px;overflow:auto}
+.hand ul{list-style:none;font-size:13px;line-height:1.55;max-height:260px;overflow:auto}
+.hand li{padding:4px 0;border-bottom:1px dashed var(--line)}
+.hand li .tm{font-family:var(--mono);font-size:11px;color:var(--dim);margin-right:6px}
+.hand select{background:#05050a;border:1px solid var(--line);padding:4px 8px;font-size:12px}
+@media(max-width:1000px){.hand .hb{grid-template-columns:1fr}}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#000;border:1px solid var(--cyan);padding:10px 16px;font-size:13px;z-index:99}
 .demo{display:none;margin-top:12px;border:1px dashed var(--yel);color:var(--yel);padding:8px 12px;font-size:13px}
 @media(max-width:1000px){.people{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:1fr}.feed .f{grid-template-columns:80px 1fr}.feed .wh{display:none}}
@@ -99,12 +108,20 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
     <span class="note" id="mineNote"></span>
   </div>
 
+  <div class="hand" id="hand">
+    <h2><span>⇄ 이어받기 <span class="note" id="handWho" style="letter-spacing:0"></span></span>
+      <span style="display:flex;gap:6px;align-items:center"><select id="hRange"><option value="hand">마지막 인계 이후</option><option value="1">최근 24시간</option><option value="3">최근 3일</option></select>
+      <button class="btn" id="hCopy" style="border-color:var(--yel);color:var(--yel)">내 Claude에 붙여 넣을 글 복사</button></span></h2>
+    <div class="hb"><div><div class="note" style="margin-bottom:6px">상대가 남긴 마지막 인계</div><div class="last" id="hLast"></div></div>
+      <div><div class="note" style="margin-bottom:6px" id="hActN">그 뒤 활동</div><ul id="hAct"></ul></div></div>
+  </div>
+
   <div class="cols">
     <div class="box">
       <h2>확인 · 결정 필요 <span class="c" id="openN"></span></h2>
       <div class="post">
         <textarea id="pText" placeholder="상대에게 남길 말. 예: 개정을 다시 켤까요? 새 패키지 3개 보고 판단 부탁해요"></textarea>
-        <div class="r"><select id="pKind"><option>확인 요청</option><option>결정 필요</option><option>메모</option></select><input id="pLink" placeholder="링크(선택): 패키지 ID나 주소"><button class="btn" id="pSend">올리기</button></div>
+        <div class="r"><select id="pKind"><option>확인 요청</option><option>결정 필요</option><option>메모</option><option>인계</option></select><input id="pLink" placeholder="링크(선택): 패키지 ID나 주소"><button class="btn" id="pSend">올리기</button></div>
       </div>
       <div id="open"></div>
     </div>
@@ -162,6 +179,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
       <div class="tk">${busy ? esc(m.task || '생성 중') : `<span class="note">대기 · 모드 ${esc(m.mode || '-')}</span>`}</div>
       <div class="at">마지막 실행 ${hm(m.last) || '-'}</div></div>`);
     $('people').innerHTML = cards.join('');
+    drawHand();
     const mine = data.people.find(p => p.who === me());
     if (mine && document.activeElement !== $('task') && !$('task').value) $('task').value = mine.task || '';
     $('mineNote').textContent = me() ? '' : '← 오른쪽 위 「나는…」을 먼저 골라 주세요';
@@ -182,6 +200,65 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
     $('feed').innerHTML = list.map(f => `<div class="f ${cls(f)}"><span class="tm">${hm(f.time)}</span><span class="wh">${esc(f.who)}</span>
       <span><span class="kd">${esc(f.kind)}</span>${f.pkg ? `<a href="./index.html#${esc(f.pkg)}">${esc(f.text)}</a>` : esc(f.text)}${f.state === '완료' ? ' <span class="note">· 완료</span>' : ''}${f.link ? ' · ' + linkOf(f.link) : ''}</span></div>`).join('') || '<div class="note">기록이 없어요.</div>';
   }
+
+  /* ---------- 이어받기: 상대가 한 일을 요약해 내 Claude에 넘긴다 ---------- */
+  const other = () => me() === '김지용' ? '강민수' : me() === '강민수' ? '김지용' : '';
+  function handData() {
+    const o = other(); if (!o) return null;
+    const side = [o, o + '의 Claude'];
+    const hands = data.feed.filter(f => f.kind === '인계' && side.includes(f.who));
+    const last = hands[0] || null;
+    const rg = $('hRange').value;
+    const since = rg === 'hand' ? (last ? last.time : '') : (() => { const d = new Date(Date.now() - (+rg) * 864e5 + 9 * 36e5); return d.toISOString().slice(0, 16).replace('T', ' '); })();
+    const mine = f => side.includes(f.who) && f.kind !== '인계';
+    const sys = f => f.who === '프롬프트 머신' || f.who === 'Prompt Writer' || f.kind === '금지규칙';
+    const acts = data.feed.filter(f => (!since || f.time > since) && (mine(f) || sys(f)));
+    return { o, last, since, acts };
+  }
+  function drawHand() {
+    const h = handData();
+    if (!h) { $('handWho').textContent = '— 오른쪽 위 「나는…」을 고르면 상대의 작업이 보여요'; $('hLast').textContent = ''; $('hAct').innerHTML = ''; $('hActN').textContent = ''; return; }
+    $('handWho').textContent = `— ${h.o} 쪽에서 한 일`;
+    $('hLast').innerHTML = h.last ? `<span class="note">${esc(h.last.who)} · ${hm(h.last.time)}</span>\n${esc(h.last.text)}` : '<span class="note">아직 남긴 인계가 없어요. 아래 활동으로 이어받을 수 있어요.</span>';
+    $('hActN').textContent = (h.since ? hm(h.since) + ' 이후 ' : '') + '활동 ' + h.acts.length + '건 (상대·머신)';
+    $('hAct').innerHTML = h.acts.slice(0, 40).map(f => `<li><span class="tm">${hm(f.time)}</span><b style="font-weight:500;color:var(--cyan)">${esc(f.who)}</b> · ${esc(f.kind)} · ${esc(f.text)}</li>`).join('') || '<li class="note">새 활동이 없어요.</li>';
+  }
+  function handPrompt() {
+    const h = handData(); if (!h) return '';
+    const m = data.machine || {};
+    const line = f => `- ${f.time} ${f.who} [${f.kind}] ${f.text}${f.link ? ' (' + f.link + ')' : ''}${f.pkg ? ' (' + f.pkg + ')' : ''}`;
+    const opens = data.open.map(x => `- [${x.kind}] ${x.who}: ${x.text}${(x.reply || []).map(r => ' / 답글 ' + r.who + ': ' + r.text).join('')} (ID ${x.id})`);
+    return [
+      `너는 프롬프트 머신(GitHub teacherKangMS/Prompt-Machine)을 ${me()} 선생님과 이어서 작업한다. ${h.o} 선생님 쪽에서 한 일을 이어받는다.`,
+      `먼저 저장소 docs/HANDOFF.md 와 docs/agent-setup.md 의 마지막 절들을 읽고 시작해 줘.`,
+      '',
+      `## ${h.o} 쪽 마지막 인계` + (h.last ? ` (${h.last.who}, ${h.last.time})` : ''),
+      h.last ? h.last.text : '(남긴 인계 없음)',
+      '',
+      `## 그 뒤 활동 (${h.since || '전체'} 이후, 상대·머신)`,
+      ...(h.acts.length ? h.acts.slice(0, 40).reverse().map(line) : ['- 없음']),
+      '',
+      '## 열린 확인·결정 요청',
+      ...(opens.length ? opens : ['- 없음']),
+      '',
+      '## 지금 상태',
+      `- 머신 모드 ${m.mode || '-'}, 상태 ${m.status || '-'}${m.task ? ' (' + m.task + ')' : ''}, 마지막 실행 ${m.last || '-'}`,
+      `- 협업판: https://teacherkangms.github.io/Prompt-Machine/collab.html`,
+      '',
+      '## 지켜야 할 것',
+      '- 관리 암호, Apps Script 웹 앱 주소, KICK_URL은 저장소·코드·채팅에 쓰지 않는다. 웹 앱 호출은 대시보드 페이지 localStorage(pm_url, pm_pass)로 한다.',
+      '- 학생 자료는 GitHub에 올리지 않는다. 예전 패키지 행은 지우거나 폐기 표시하지 않는다.',
+      `- 작업을 시작할 때 협업판에 collabPing {who:'${me()}의 Claude', task:'한 줄'}, 끝날 때 collabPing {end:true} 를 보낸다.`,
+      `- 끝나면 collabPost {who:'${me()}의 Claude', kind:'인계', text:'한 일 / 바뀐 점 / 남은 일·확인할 것'} 로 인계를 남긴다. 상대가 정해야 할 것은 kind:'결정 필요'로 올린다.`,
+      '',
+      '먼저 위 내용을 읽고, 이어서 할 일과 확인할 것을 짧게 정리해서 나에게 알려 줘.'
+    ].join('\n');
+  }
+  $('hRange').onchange = drawHand;
+  $('hCopy').onclick = async () => {
+    const t = handPrompt(); if (!t) { toast('오른쪽 위 「나는…」을 먼저 골라 주세요'); return; }
+    try { await navigator.clipboard.writeText(t); toast('복사했어요. 내 Claude 대화창에 붙여 넣으세요'); } catch (e) { toast('복사가 막혔어요'); }
+  };
 
   /* ---------- 이벤트 ---------- */
   $('who').value = get('who');
@@ -212,7 +289,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
       people: [{ who: '김지용', active: true, task: '시험 패키지 검토', at: '2026-12-06 18:49' }, { who: '강민수', active: false, task: '', at: '2026-12-06 18:02' },
         { who: '김지용의 Claude', active: true, task: 'v4 개편 시험 확인', at: '2026-12-06 18:48' }, { who: '강민수의 Claude', active: false, task: '', at: '' }],
       open: [{ id: 'C-1', kind: '결정 필요', who: '김지용', time: '2026-12-06 18:45', text: '시험 3개가 모두 8점이에요. 개정을 다시 켤까요?', link: 'P-261206-182625', reply: [] }],
-      feed: [{ time: '2026-12-06 18:45', who: '김지용', kind: '결정 필요', text: '시험 3개가 모두 8점이에요. 개정을 다시 켤까요?' },
+      feed: [{ time: '2026-12-06 18:58', who: '강민수의 Claude', kind: '인계', text: '한 일: v4 지침 검토\n남은 일: 개정 재개 판단' }, { time: '2026-12-06 18:45', who: '김지용', kind: '결정 필요', text: '시험 3개가 모두 8점이에요. 개정을 다시 켤까요?' },
         { time: '2026-12-06 18:36', who: '프롬프트 머신', kind: '새 패키지', text: '한국사1 – 공납과 대동법 그림 비교 (8점)', pkg: 'P-261206-183652' },
         { time: '2026-12-06 18:24', who: '김지용의 Claude', kind: '작업', text: '시작: v4 개편 시험 확인' }] };
   }
