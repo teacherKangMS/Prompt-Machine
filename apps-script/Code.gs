@@ -75,7 +75,7 @@ function doPost(e) {
       const req = typeof b.req === 'string' ? JSON.parse(b.req || '{}') : (b.req || {});
       const out = agent_(SpreadsheetApp.getActiveSpreadsheet(), req);
       SpreadsheetApp.flush();
-      if (['savePackage', 'revisePackage', 'judge', 'triage', 'reviewSave'].indexOf(req.op) >= 0) overviewSafe_(SpreadsheetApp.getActiveSpreadsheet());   // 「한눈에」 탭 (Overview.gs)
+      if (['savePackage', 'revisePackage', 'judge', 'triage', 'reviewSave', 'setText'].indexOf(req.op) >= 0) overviewSafe_(SpreadsheetApp.getActiveSpreadsheet());   // 「한눈에」 탭 (Overview.gs)
       return json_({ ok: true, result: out });
     }
     lock.waitLock(10000);
@@ -366,6 +366,8 @@ function agent_(ss, r) {
       return reviewPack_(ss);      // 정기 검수 (Plus.gs v2.8)
     case 'reviewSave':
       return reviewSave_(ss, r, now);
+    case 'setText':
+      return plusSetText_(ss, r, now);   // 읽히는 문장 (Plus.gs v2.9)
     default:
       return learnAgent_(ss, r, now, nv);   // 심사·학습노트·개정 (Learn.gs)
   }

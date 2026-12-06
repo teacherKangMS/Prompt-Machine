@@ -9,7 +9,7 @@
 
 const PLUS = {
   cols: ['결과물', '미리보기', '정리', '정리이유'],
-  gapMin: 60,          // 자동 생성 간격(분). 스크립트 속성 AUTO_GAP 으로 바꿀 수 있음
+  gapMin: 30,          // 자동 생성 간격(분). 스크립트 속성 AUTO_GAP 으로 바꿀 수 있음
   graceMin: 5,         // 틱 시각이 조금 어긋나도 돌도록 여유
   forceMin: 15,        // AUTO를 누른 뒤 이 시간 안의 틱은 간격과 관계없이 실행
   pick: 8              // 추천 컬렉션 기준 심사점수
@@ -275,4 +275,32 @@ function bundleDecide_(ss, b) {
   q.appendRow([id, fmt_(now), String(hit[0]), String(hit[1]), 1, '대기', '', '', topic, String(v[4])]);
   sh.getRange(i, 8, 1, 3).setValues([['수락', fmt_(now), id]]);
   return { 상태: '수락', 요청ID: id };
+}
+
+/* ---------- v2.9 읽히는 문장: 제목·요약설명·결과물만 고친다 (심사·개정차수는 그대로, 고치기 전 글은 개정기록에 남김) ----------
+ * {op:'setText', items:[{ID, 제목?, 요약설명?, 결과물?}]} */
+function plusSetText_(ss, r, now) {
+  const p = mustSheet_(ss, TAB.pkg);
+  const C = plusCols_(p);
+  const head = p.getRange(1, 1, 1, p.getLastColumn()).getValues()[0].map(String);
+  const col = { 제목: 5, 요약설명: 6, 결과물: C['결과물'] };
+  const kLog = head.indexOf('개정기록') + 1;
+  const out = { 반영: 0, 없음: [] };
+  (r.items || []).forEach(it => {
+    const i = findRow_(p, 1, it.ID);
+    if (i < 0) { out.없음.push(it.ID); return; }
+    const old = [];
+    Object.keys(col).forEach(k => {
+      if (it[k] === undefined || String(it[k]).trim() === '') return;
+      const c = p.getRange(i, col[k]);
+      old.push(k + ': ' + String(c.getValue()).slice(0, 200));
+      c.setNumberFormat('@').setValue(String(it[k]).trim());
+    });
+    if (old.length && kLog > 0) {
+      const lc = p.getRange(i, kLog), prev = String(lc.getValue() || '');
+      lc.setNumberFormat('@').setValue((prev ? prev + '\n' : '') + now + ' 문장 정리(이전) ' + old.join(' | '));
+    }
+    if (old.length) out.반영++;
+  });
+  return out;
 }
