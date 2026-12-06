@@ -256,3 +256,10 @@ C. 틱 실행: 메시지가 "[틱]"으로 시작하면 묻지 않고 아래 순�
 | 색 | `P-261206-181500` 이후 패키지 행은 채도 낮은 초록 두 톤(#DCE6DA / #EAF0E7)이 번갈아 칠해짐 |
 | 대기열 | 합치기 요청 9건 취소(1건은 18:10 틱에 이미 처리됨) |
 | 개정 다시 켜기 | 새 글이 괜찮아진 뒤 선생님 확인 → Learn.gs `revisePaused: false` 로 바꾸고 재배포 |
+
+## 15. 협업판 `collab.html` (12/6 19:00~, 웹 앱 버전 16)
+
+- 메일 대신 쓰는 공유판. 시트에는 탭을 만들지 않고, 기록은 웹 앱 스크립트 속성(`COLLAB_n` 조각, 최근 150건)과 `PRES_<누가>`(마지막 활동·작업)에 둔다.
+- 화면: 김지용 · 강민수 · 김지용의 Claude · 강민수의 Claude · 프롬프트 머신 카드(5분 안 활동이면 초록 불), 「지금 하는 일」 작업 시작/끝, 「확인 · 결정 필요」(답글·완료), 최근 활동(협업 기록 + 머신 실행 + 새 패키지 + 금지규칙 + 검수).
+- 웹 앱: `GET ?action=collab`, `POST action: collabPost {who, kind(메모|작업|확인 요청|결정 필요), text, link}`, `collabPing {who, task | end:true}`, `collabDone {who, id, reply, done}`. who는 위 네 이름 중 하나.
+- **Claude 세션 규칙**: 이 저장소로 작업하는 Claude는 시작할 때 `collabPing {who:'○○의 Claude', task:'한 줄'}`, 끝날 때 `collabPing {end:true}`, 상대가 봐야 할 것은 `collabPost kind:'확인 요청'`으로 남긴다. 호출은 대시보드 페이지 localStorage(pm_url, pm_pass)로 한다.
