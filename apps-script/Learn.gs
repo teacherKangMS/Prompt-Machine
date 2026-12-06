@@ -57,12 +57,13 @@ function learnAgent_(ss, r, now, nv) {
     case 'learn': {
       const L = learnCompute_(ss);
       return {
-        규칙: '판정이 "제외"인 분야·결과유형 조합은 고르지 않는다. "주의"는 교훈을 반영할 때만 고른다. "재시험"은 한 번 다시 시도해도 된다. 교훈은 이번 생성에 반드시 반영한다.',
+        규칙: '금지규칙은 지침과 같은 무게로 따른다(출처가 선생님 지적인 규칙이 가장 우선). 커넥터는 커넥터목록에서 업무에 맞는 것을 고른다. 판정이 "제외"인 분야·결과유형 조합은 고르지 않는다. "주의"는 교훈을 반영할 때만 고른다. "재시험"은 한 번 다시 시도해도 된다. 교훈은 이번 생성에 반드시 반영한다.',
         판정: L.table.filter(x => x.판정 !== '보통' || x.횟수 >= LEARN.minN).slice(0, 30),
         자주나온감점: L.tags.slice(0, 8),
         교훈: L.lessons.slice(0, 10),
         잘된점: L.goods.slice(0, 5),
-        심사대기: L.unjudged, 개정후보: L.reviseCount
+        심사대기: L.unjudged, 개정후보: L.reviseCount,
+        ...(typeof guardForLearn_ === 'function' ? guardForLearn_(ss) : {})   // 금지규칙·커넥터목록 (Guard.gs)
       };
     }
 
@@ -107,7 +108,7 @@ function learnAgent_(ss, r, now, nv) {
       return learnRebuild_(ss);
 
     default:
-      throw new Error('알 수 없는 op: ' + r.op);
+      return guardAgent_(ss, r, now, nv);   // 금지규칙·커넥터 (Guard.gs)
   }
 }
 
