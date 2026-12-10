@@ -83,6 +83,8 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
 .cov .u.hi .c{color:var(--grn)}
 .cov .u.act{background:rgba(0,240,255,.12);border-color:var(--cyan);color:var(--cyan)}
 .cov .lg{font-size:12px;color:var(--dim)}
+.cov .mk{display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px dashed var(--line2);padding-top:10px;font-size:13px}
+.cov .mk .u{border-color:var(--mag);color:#fff}
 @media(max-width:560px){.cov .sj{grid-template-columns:1fr}.cov .sj>div:first-child{padding-top:0}}
 .bund{border:1px solid #b78cff;background:#100c18;padding:12px 14px;margin:14px 0}.bund h3{margin:0 0 4px;font-size:14px;color:#b78cff;letter-spacing:.5px}
 .bund .rv{font-size:12px;color:var(--dim);margin-bottom:8px}.bcard{border-top:1px dashed #3a2f55;padding:10px 0}.bcard:first-of-type{border-top:0}
@@ -204,6 +206,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
     return { s, u: u || '' };
   }
   let unit = '';   // 'subject|unit' 필터
+  try { if (innerWidth < 560) document.getElementById('covBox').open = false; } catch (e) {}   // 폰에서는 접어 둠
   const KC = { '자료': 'var(--k-자료)', '진행': 'var(--k-진행)', '설계': 'var(--k-설계)', '업무 흐름': 'var(--k-업무)', '모음': 'var(--k-모음)', '분석': 'var(--k-분석)', '': 'var(--k-없음)' };
   let items = [], kind = '', pickOnly = false, shown = 36, known = null, tri = '';
   const TRI = ['강력 삭제 권유', '삭제 고려', '유지', '통합됨', '추천'], TC = t => 't' + TRI.indexOf(t);
@@ -258,8 +261,24 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
     $('cov').innerHTML = Object.keys(UNITS).map(s => `<div class="sj"><div>${esc(s)}</div><div class="us">${UNITS[s].map(u => {
       const k = s + '|' + u, n = cnt[k] || 0, max = Math.max(...UNITS[s].map(x => cnt[s + '|' + x] || 0));
       return `<button class="u ${n === 0 ? 'z' : n <= 2 ? 'lo' : n === max && n >= 6 ? 'hi' : ''} ${unit === k ? 'act' : ''}" data-u="${esc(k)}" title="${n}개${n <= 2 ? ' · 다음에 먼저 만들 단원' : ''}">${esc(u)}<span class="c">${n}</span></button>`; }).join('')}</div></div>`).join('')
+      + (unit ? (() => { const [us, uu] = unit.split('|'), n = cnt[unit] || 0;
+          return `<div class="mk"><span>「${esc(us)} – ${esc(uu)}」 ${n}개 ${n <= 2 ? '· 비어 있는 단원이에요' : ''}</span>`
+            + (get('pass') ? `<button class="u" data-mk="F07">이 단원으로 게임 1개 만들기</button><button class="u" data-mk="F08">이 단원으로 시각화 자료 1개 만들기</button>` : '<span class="lg">관제실 ⚙ 설정에 관리 암호를 넣으면 여기서 바로 만들 수 있어요</span>') + '</div>'; })() : '')
       + `<div class="lg">빨강 0개 · 주황 1~2개(다음에 먼저 만들 단원) · 초록 가장 많은 단원${none ? ` · 단원 이름이 표와 다른 것 ${none}개` : ''} · 폐기 제외, 최근 ${items.length}개 기준</div>`;
   }
+  document.addEventListener('click', async e => {
+    const m = e.target.closest('[data-mk]'); if (!m || !unit || !URL_) return;
+    const [us, uu] = unit.split('|'), what = m.dataset.mk === 'F07' ? '수업용 게임' : '시각화 수업 자료';
+    if (!confirm(`「${us} – ${uu}」 단원으로 ${what} 1개를 요청할까요?\n다음 실행 때 먼저 만들어요.`)) return;
+    m.disabled = true;
+    try {
+      const r = await fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'enqueue', pass: get('pass'), fieldId: m.dataset.mk, count: 1, topic: `${us} › ${uu} (빈 단원 채우기: 최근 패키지와 다른 사상가·사건·소재로)` }) });
+      const j = await r.json(); if (!j.ok) throw new Error(j.error || '요청 실패');
+      toast(`요청했어요: ${us} – ${uu} · ${what}`);
+    } catch (err) { toast('요청하지 못했어요: ' + err.message); }
+    m.disabled = false;
+  });
   document.addEventListener('click', e => { const b = e.target.closest('[data-u]'); if (!b) return; unit = unit === b.dataset.u ? '' : b.dataset.u; shown = 36; draw(); });
   function draw() {
     drawCov();
