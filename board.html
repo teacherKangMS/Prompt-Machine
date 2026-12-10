@@ -68,6 +68,22 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
 .tag{border:1px solid var(--line);padding:1px 6px}
 
 .tri{font-size:11px;padding:1px 6px;border:1px solid}.tri.t0{color:#ff5c5c;border-color:#ff5c5c}.tri.t1{color:#ffb347;border-color:#ffb347}.tri.t2{color:var(--grn);border-color:var(--grn)}.tri.t3{color:#b78cff;border-color:#b78cff}.tri.t4{color:var(--yel);border-color:var(--yel)}
+.cov{border:1px solid var(--line);background:rgba(13,13,24,.8);margin:14px 0;padding:0}
+.cov>summary{cursor:pointer;list-style:none;padding:12px 14px;font-size:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cov>summary::-webkit-details-marker{display:none}
+.cov>summary b{color:var(--cyan);font-family:var(--disp);font-size:12px;letter-spacing:.2em;margin-right:8px}
+.cov .cv{padding:4px 14px 14px;display:grid;gap:10px}
+.cov .sj{display:grid;grid-template-columns:118px 1fr;gap:8px;align-items:start}
+.cov .sj>div:first-child{font-size:13px;font-weight:700;padding-top:6px}
+.cov .us{display:flex;flex-wrap:wrap;gap:6px}
+.cov .u{cursor:pointer;border:1px solid var(--line2);background:transparent;font-size:12px;padding:5px 8px;line-height:1.3;text-align:left}
+.cov .u .c{font-family:var(--mono);margin-left:5px}
+.cov .u.z{border-color:var(--mag);color:#ffc2d4}.cov .u.z .c{color:var(--mag)}
+.cov .u.lo{border-color:#ffb347}.cov .u.lo .c{color:#ffb347}
+.cov .u.hi .c{color:var(--grn)}
+.cov .u.act{background:rgba(0,240,255,.12);border-color:var(--cyan);color:var(--cyan)}
+.cov .lg{font-size:12px;color:var(--dim)}
+@media(max-width:560px){.cov .sj{grid-template-columns:1fr}.cov .sj>div:first-child{padding-top:0}}
 .bund{border:1px solid #b78cff;background:#100c18;padding:12px 14px;margin:14px 0}.bund h3{margin:0 0 4px;font-size:14px;color:#b78cff;letter-spacing:.5px}
 .bund .rv{font-size:12px;color:var(--dim);margin-bottom:8px}.bcard{border-top:1px dashed #3a2f55;padding:10px 0}.bcard:first-of-type{border-top:0}
 .bcard .nm{font-weight:700;font-size:14px}.bcard .fl{font-size:12px;color:var(--cyan);margin:3px 0}.bcard .wy{font-size:13px;line-height:1.6}
@@ -131,6 +147,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
       <div class="chip"><span class="dot" id="ldot"></span><span id="ltxt">연결 확인 중</span></div>
       <a class="btn" href="./index.html">관제실 ↗</a>
       <a class="btn" href="./collab.html">협업 ↗</a>
+      <a class="btn" href="./review.html">정리 제안 ↗</a>
       <button class="btn" id="rf">↻ 새로고침</button>
     </div>
   </header>
@@ -143,6 +160,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
     <div class="st"><div class="n" id="sAvg">-</div><div class="l">평균 심사점수 /10</div></div>
     <div class="st m"><div class="n" id="sPrev">-</div><div class="l">미리보기 있는 것</div></div>
   </div>
+  <details class="cov" id="covBox" open><summary><span><b>COVERAGE</b>과목·단원 분포</span><span class="lg" id="covLg">수업 패키지를 2022 개정 교육과정 영역별로 셌어요 · 누르면 그 단원만 보여요</span></summary><div class="cv" id="cov"></div></details>
   <div class="bund" id="bund" style="display:none"></div>
   <div class="tools" id="kinds"></div>
   <div class="tools">
@@ -165,6 +183,27 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
   const get = k => { try { return localStorage.getItem('pm_' + k) || ''; } catch (e) { return ''; } };
   const URL_ = String(get('url') || '').trim().split('#')[0].split('?')[0];   // 주소 뒤 ?·# 꼬리는 잘라 냄
   const KINDS = ['자료', '진행', '설계', '업무 흐름', '모음', '분석'];
+  /* 2022 개정 교육과정 영역 (docs/knowledge/curriculum-units-2022.md 와 같게 유지) */
+  const UNITS = {
+    '현대사회와 윤리': ['현대 생활과 윤리', '생명윤리와 생태윤리', '과학과 디지털 학습 환경 윤리', '민주시민과 윤리', '문화와 경제생활의 윤리', '평화와 공존의 윤리'],
+    '윤리와 사상': ['동양 윤리사상', '한국 윤리사상', '서양 윤리사상', '사회사상'],
+    '인문학과 윤리': ['성찰 대상으로서의 나', '타인과 관계 맺기', '자유와 평등', '다양성과 포용성', '공존과 지속가능성', '삶의 의미에 대한 물음'],
+    '통합사회1': ['통합적 관점', '인간, 사회, 환경과 행복', '자연환경과 인간', '문화와 다양성', '생활공간과 사회'],
+    '통합사회2': ['인권보장과 헌법', '사회정의와 불평등', '시장경제와 지속가능발전', '세계화와 평화', '미래와 지속가능한 삶'],
+    '한국사': ['근대 이전 한국사의 이해', '근대 이전 한국사의 탐구', '근대 국가 수립의 노력', '일제 식민 통치와 민족운동', '대한민국의 발전', '오늘날의 대한민국'],
+    '세계사': ['지역 세계의 형성', '교역망의 확대', '국민 국가의 형성', '현대 세계의 과제']
+  };
+  const UALIAS = { '동양윤리사상': '동양 윤리사상', '서양윤리사상': '서양 윤리사상', '사회정의와불평등': '사회정의와 불평등', '인권보장과헌법': '인권보장과 헌법', '자연과생태윤리': '생명윤리와 생태윤리', '정보윤리와미디어문해력': '과학과 디지털 학습 환경 윤리', '성찰대상으로서나': '성찰 대상으로서의 나' };
+  const unorm = t => String(t).replace(/[\s·,]/g, '');
+  const SUBJ_RE = /^\s*(현대사회와 윤리|윤리와 사상|인문학과 윤리|통합사회1|통합사회2|한국사|세계사)\s*[–-]\s*(.*)$/;
+  function unitOf(title) {
+    const m = String(title).match(SUBJ_RE); if (!m) return null;
+    const s = m[1], rest = unorm(m[2]);
+    let u = UNITS[s].find(x => rest.includes(unorm(x)));
+    if (!u) { const k = Object.keys(UALIAS).find(a => rest.includes(a) && UNITS[s].includes(UALIAS[a])); if (k) u = UALIAS[k]; }
+    return { s, u: u || '' };
+  }
+  let unit = '';   // 'subject|unit' 필터
   const KC = { '자료': 'var(--k-자료)', '진행': 'var(--k-진행)', '설계': 'var(--k-설계)', '업무 흐름': 'var(--k-업무)', '모음': 'var(--k-모음)', '분석': 'var(--k-분석)', '': 'var(--k-없음)' };
   let items = [], kind = '', pickOnly = false, shown = 36, known = null, tri = '';
   const TRI = ['강력 삭제 권유', '삭제 고려', '유지', '통합됨', '추천'], TC = t => 't' + TRI.indexOf(t);
@@ -198,10 +237,10 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
   }
   async function load() {
     try {
-      const j = await api('board', { limit: 200 });
+      const j = await api('board', { limit: 300 });
       if (!Array.isArray(j.items)) throw new Error('웹 앱이 현황판 요청을 알아듣지 못했어요. 대시보드 설정의 웹 앱 주소(…/exec)를 확인하거나 Apps Script를 새 버전으로 배포해 주세요');
       const prev = known; known = new Set(j.items.map(x => x.id));
-      items = j.items.map(x => Object.assign(x, { kind: kindOf(x), fresh: prev && !prev.has(x.id) }));
+      items = j.items.map(x => Object.assign(x, { kind: kindOf(x), fresh: prev && !prev.has(x.id), su: unitOf(x.title) }));
       const s = j.state && j.state.settings || {};
       $('ldot').style.background = URL_ ? 'var(--grn)' : 'var(--yel)'; $('ltxt').textContent = URL_ ? '시트 연결됨 · ' + (j.state?.now || '') : '데모';
       const busy = s.status === '생성중';
@@ -212,7 +251,18 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
     } catch (e) { $('ldot').style.background = 'var(--mag)'; $('ltxt').textContent = '연결 실패: ' + e.message; }
   }
 
+  function drawCov() {
+    const live = items.filter(r => r.state !== '폐기' && r.su);
+    const cnt = {}; live.forEach(r => { const k = r.su.s + '|' + r.su.u; cnt[k] = (cnt[k] || 0) + 1; });
+    const none = live.filter(r => !r.su.u).length;
+    $('cov').innerHTML = Object.keys(UNITS).map(s => `<div class="sj"><div>${esc(s)}</div><div class="us">${UNITS[s].map(u => {
+      const k = s + '|' + u, n = cnt[k] || 0, max = Math.max(...UNITS[s].map(x => cnt[s + '|' + x] || 0));
+      return `<button class="u ${n === 0 ? 'z' : n <= 2 ? 'lo' : n === max && n >= 6 ? 'hi' : ''} ${unit === k ? 'act' : ''}" data-u="${esc(k)}" title="${n}개${n <= 2 ? ' · 다음에 먼저 만들 단원' : ''}">${esc(u)}<span class="c">${n}</span></button>`; }).join('')}</div></div>`).join('')
+      + `<div class="lg">빨강 0개 · 주황 1~2개(다음에 먼저 만들 단원) · 초록 가장 많은 단원${none ? ` · 단원 이름이 표와 다른 것 ${none}개` : ''} · 폐기 제외, 최근 ${items.length}개 기준</div>`;
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-u]'); if (!b) return; unit = unit === b.dataset.u ? '' : b.dataset.u; shown = 36; draw(); });
   function draw() {
+    drawCov();
     const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
     const js = items.filter(r => r.judge !== '').map(r => +r.judge);
     $('sAll').textContent = items.length; $('sToday').textContent = items.filter(r => r.time.slice(0, 10) === today).length;
@@ -228,6 +278,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
       .map(([k, l]) => `<button class="kchip ${tri === k ? 'act' : ''}" data-t="${esc(k)}" style="--kc:${k === '강력 삭제 권유' ? '#ff5c5c' : k === '삭제 고려' ? '#ffb347' : k === '유지' ? 'var(--grn)' : k === '통합됨' ? '#b78cff' : k === '추천' ? 'var(--yel)' : 'var(--cyan)'}">${esc(l)} <span class="c">${k ? (k === '-' ? items.filter(r => !r.triage).length : tc(k)) : items.length}</span></button>`).join('') : '';
     const q = $('q').value.trim().toLowerCase(), fd = $('fd').value;
     const list = items.filter(r => (!kind || (kind === '?' ? !r.kind : r.kind === kind)) && (!fd || r.field === fd) && (!pickOnly || isPick(r)) && (!tri || (tri === '-' ? !r.triage : r.triage === tri))
+      && (!unit || (r.su && (r.su.s + '|' + r.su.u) === unit))
       && (!q || (r.title + r.topic + r.output + r.field + r.id).toLowerCase().includes(q)));
     $('grid').innerHTML = list.slice(0, shown).map(r => {
       const sc = r.judge !== '' ? `<span class="sc ${+r.judge >= 8 ? 'hi' : +r.judge < 6 ? 'lo' : ''}">${r.judge}</span>` : `<span class="tag">심사 전</span>`;

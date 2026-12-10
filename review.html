@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07070d">
+<title>PROMPT//MACHINE · 정리 제안</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2307070d'/%3E%3Cpath d='M14 46 L30 18 L34 18 L50 46' stroke='%2300f0ff' stroke-width='5' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07070d;--panel:#0d0d18;--panel2:#121224;--line:#23234a;--line2:#33336a;
+  --cyan:#00f0ff;--mag:#ff2a6d;--yel:#f9f002;--grn:#39ff88;--dim:#7a7aa8;--txt:#e6e6ff;--org:#ffb347;
+  --mono:'Share Tech Mono','Noto Sans KR',monospace;--disp:'Orbitron','Noto Sans KR',sans-serif;--kr:'Noto Sans KR',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:var(--kr);min-height:100%}
+body{background-image:linear-gradient(rgba(0,240,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.035) 1px,transparent 1px),radial-gradient(ellipse at 10% -10%,rgba(255,42,109,.18),transparent 55%);background-size:44px 44px,44px 44px,100% 100%;background-attachment:fixed}
+button,input{font:inherit;color:inherit}
+a{color:var(--cyan)}
+.wrap{max-width:1100px;margin:0 auto;padding:22px 18px 120px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px}
+.logo{font-family:var(--disp);font-weight:900;font-size:clamp(20px,2.8vw,30px);letter-spacing:.08em;color:#fff}
+.logo b{color:var(--cyan);text-shadow:0 0 12px var(--cyan)}.logo i{font-style:normal;color:var(--mag);text-shadow:0 0 12px var(--mag)}
+.sub{font-family:var(--mono);color:var(--dim);font-size:12px;letter-spacing:.2em;margin-top:4px}.sub b{color:var(--yel);font-weight:400}
+.hr{display:flex;gap:8px;flex-wrap:wrap}
+.btn{cursor:pointer;background:transparent;border:1px solid var(--line2);color:var(--txt);padding:8px 12px;font-family:var(--mono);font-size:13px;text-decoration:none;min-height:38px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn.go{border-color:var(--mag);color:#fff;background:rgba(255,42,109,.18)}
+.btn.go:disabled{opacity:.45;cursor:default}
+.note{color:var(--dim);font-size:13px;line-height:1.6}
+.box{border:1px solid var(--line);background:rgba(13,13,24,.8);padding:16px;margin-top:16px}
+.sum{font-size:15px;line-height:1.7}
+.sum b{color:var(--yel)}
+.sh{font-family:var(--disp);font-size:12px;letter-spacing:.2em;color:var(--cyan);margin:26px 0 10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.sh span{font-family:var(--kr);letter-spacing:0;color:var(--txt);font-size:15px;font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{cursor:pointer;border:1px solid var(--line2);background:transparent;padding:6px 10px;font-size:13px;min-height:34px}
+.chip.act{border-color:var(--cyan);color:var(--cyan);background:rgba(0,240,255,.08)}
+.chip .c{font-family:var(--mono);color:var(--dim);margin-left:4px}
+.row{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:start;padding:12px 10px;border-top:1px solid var(--line)}
+.row:first-child{border-top:none}
+.row input{width:20px;height:20px;accent-color:var(--mag);margin-top:2px}
+.row .t{font-weight:500;line-height:1.45}
+.row .m{font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:3px}
+.row .r{font-size:13px;color:#c9c9ef;margin-top:4px;line-height:1.5}
+.row .r i{font-style:normal;color:var(--org)}
+.row .sc{font-family:var(--mono);font-size:13px;color:var(--dim);white-space:nowrap}
+.row.done{opacity:.55}.row.done .t::after{content:" ✓ 반영";color:var(--grn);font-size:12px}
+.row.err .t::after{content:" ✕ 실패";color:var(--mag);font-size:12px}
+.list{border:1px solid var(--line);background:rgba(13,13,24,.8)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(7,7,13,.96);border-top:1px solid var(--line2);padding:12px 18px;display:flex;justify-content:center}
+.bar .in{max-width:1100px;width:100%;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.prog{flex:1;min-width:180px;font-size:13px;color:var(--dim)}
+.prog .track{height:6px;background:var(--line);margin-top:6px}
+.prog .fill{height:6px;width:0;background:linear-gradient(90deg,var(--cyan),var(--mag));transition:width .3s}
+.warn{border:1px solid var(--mag);color:#ffd0dc;background:rgba(255,42,109,.08);padding:12px 14px;margin-top:14px;font-size:14px;line-height:1.6;display:none}
+.warn.on{display:block}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;border:1px solid var(--line2);padding:1px 6px;margin-right:4px;color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><div class="logo">PROMPT<b>//</b><i>MACHINE</i></div><div class="sub">REVIEW · <b>정리 제안 적용</b></div></div>
+    <div class="hr">
+      <a class="btn" href="./index.html">관제실 ↗</a>
+      <a class="btn" href="./board.html">현황판 ↗</a>
+    </div>
+  </header>
+
+  <div class="warn" id="noConn">이 기기에는 웹 앱 주소·관리 암호가 저장돼 있지 않아요. 먼저 <a href="./index.html">관제실</a> ⚙ 설정에서 연결한 뒤 이 페이지를 다시 열어 주세요. (목록 확인은 지금도 할 수 있어요.)</div>
+
+  <div class="box">
+    <div class="sum" id="sum">제안을 불러오는 중…</div>
+    <p class="note" style="margin-top:8px">체크한 것만 반영돼요. 폐기는 시트의 「상태」 칸만 「폐기」로 바뀌고, 행과 생성 수는 그대로 남아요. 잘못 폐기한 것은 관제실 패키지 보기에서 「생성됨」으로 되돌릴 수 있어요.</p>
+  </div>
+
+  <div class="sh">RULES <span>금지규칙 추가안 <small class="note" id="rCnt"></small></span>
+    <span class="hr"><button class="btn" data-all="rule" data-v="1">모두 선택</button><button class="btn" data-all="rule" data-v="0">모두 해제</button></span></div>
+  <div class="list" id="rules"></div>
+
+  <div class="sh">DISCARD <span>폐기 후보 <small class="note" id="dCnt"></small></span>
+    <span class="hr"><button class="btn" data-all="pkg" data-v="1">보이는 것 선택</button><button class="btn" data-all="pkg" data-v="0">보이는 것 해제</button></span></div>
+  <div class="chips" id="chips"></div>
+  <div class="list" id="pkgs"></div>
+</div>
+
+<div class="bar"><div class="in">
+  <div class="prog"><span id="pTxt">선택한 항목: -</span><div class="track"><div class="fill" id="pFill"></div></div></div>
+  <button class="btn go" id="apply">선택한 것 반영하기</button>
+</div></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const get = k => { try { return localStorage.getItem('pm_' + k) || ''; } catch (e) { return ''; } };
+  const URL_ = String(get('url') || '').trim().split('#')[0].split('?')[0];
+  const PASS = get('pass');
+  const qs = new URLSearchParams(location.search);
+  let P = null, filter = '', busy = false;
+
+  const KINDS = [
+    ['과목·단원 없는', '과목·단원 없음'],
+    ['심사점수', '6점 이하'],
+    ['강력 삭제 권유', '검수: 강력 삭제 권유'],
+    ['겹침', '같은 내용 겹침']
+  ];
+  const kindsOf = x => KINDS.filter(([k]) => x.reasons.some(r => r.includes(k))).map(([, l]) => l);
+
+  async function load() {
+    if (!URL_ || !PASS) $('noConn').classList.add('on');
+    try {
+      let file = qs.get('p');
+      if (!file) { const L = await (await fetch('./docs/proposals/latest.json?t=' + Date.now())).json(); file = L.latest; }
+      P = await (await fetch('./docs/proposals/' + encodeURIComponent(file) + '?t=' + Date.now())).json();
+    } catch (e) { $('sum').textContent = '제안 파일을 불러오지 못했어요: ' + e.message; return; }
+    P.폐기후보.forEach(x => { x.kinds = kindsOf(x); x.on = true; });
+    P.규칙추가.forEach(x => { x.on = true; });
+    $('sum').innerHTML = `<b>${esc(P.만든때)}</b> · ${esc(P.만든이)}<br>${esc(P.요약)}`;
+    draw();
+  }
+
+  function draw() {
+    $('rCnt').textContent = `(${P.규칙추가.length}개)`;
+    $('rules').innerHTML = P.규칙추가.map((r, i) => `
+      <label class="row ${r.st || ''}" data-r="${i}"><input type="checkbox" ${r.on ? 'checked' : ''} data-rule="${i}">
+        <div><div class="t"><span class="tag">${esc(r.심각도)}</span>${esc(r.금지내용)}</div>
+        <div class="r">왜: ${esc(r.이유)}</div><div class="m">근거: ${esc(r.근거)}</div></div><div></div></label>`).join('');
+    const all = P.폐기후보;
+    const cnt = l => all.filter(x => x.kinds.includes(l)).length;
+    $('chips').innerHTML = [['', '전체', all.length]].concat(KINDS.map(([, l]) => [l, l, cnt(l)]))
+      .map(([k, l, n]) => `<button class="chip ${filter === k ? 'act' : ''}" data-f="${esc(k)}">${esc(l)}<span class="c">${n}</span></button>`).join('');
+    const list = filter ? all.filter(x => x.kinds.includes(filter)) : all;
+    $('dCnt').textContent = `(전체 ${all.length}개 · 보이는 것 ${list.length}개)`;
+    $('pkgs').innerHTML = list.map(x => `
+      <label class="row ${x.st || ''}"><input type="checkbox" ${x.on ? 'checked' : ''} data-pkg="${esc(x.id)}">
+        <div><div class="t">${esc(x.title)}</div>
+        <div class="m">${esc(x.id)} · ${esc(x.field)}${x.triage && x.triage !== 'None' ? ' · 정리: ' + esc(x.triage) : ''}</div>
+        <div class="r">${x.reasons.map(r => '<i>·</i> ' + esc(r)).join('<br>')}</div></div>
+        <div class="sc">${x.score && x.score !== 'None' ? esc(String(x.score).replace('.0', '')) + '점' : ''}</div></label>`).join('') || '<div class="row"><div></div><div class="note">해당하는 항목이 없어요</div></div>';
+    count();
+  }
+  function count() {
+    const r = P.규칙추가.filter(x => x.on && x.st !== 'done').length, d = P.폐기후보.filter(x => x.on && x.st !== 'done').length;
+    $('pTxt').textContent = `선택한 항목: 규칙 ${r}개 · 폐기 ${d}개`;
+    $('apply').disabled = busy || (!r && !d) || !URL_ || !PASS;
+  }
+
+  document.addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset.rule !== undefined) { P.규칙추가[+t.dataset.rule].on = t.checked; count(); }
+    if (t.dataset.pkg) { const x = P.폐기후보.find(y => y.id === t.dataset.pkg); if (x) x.on = t.checked; count(); }
+  });
+  document.addEventListener('click', e => {
+    const f = e.target.closest('[data-f]'); if (f) { filter = f.dataset.f; draw(); return; }
+    const a = e.target.closest('[data-all]'); if (!a || !P) return;
+    const v = a.dataset.v === '1';
+    if (a.dataset.all === 'rule') P.규칙추가.forEach(x => x.on = v);
+    else (filter ? P.폐기후보.filter(x => x.kinds.includes(filter)) : P.폐기후보).forEach(x => x.on = v);
+    draw();
+  });
+
+  async function post(body) {
+    for (let t = 0; t < 3; t++) {
+      try {
+        const r = await fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ pass: PASS }, body)) });
+        const j = await r.json();
+        if (j.ok) return j;
+        if (/암호/.test(j.error || '')) throw new Error(j.error);
+      } catch (e) { if (/암호/.test(e.message)) throw e; }
+      await new Promise(z => setTimeout(z, 1500 * (t + 1)));
+    }
+    return null;
+  }
+
+  $('apply').onclick = async () => {
+    if (busy) return;
+    const rules = P.규칙추가.filter(x => x.on && x.st !== 'done');
+    const pkgs = P.폐기후보.filter(x => x.on && x.st !== 'done');
+    if (!confirm(`금지규칙 ${rules.length}개를 추가하고 패키지 ${pkgs.length}개를 폐기로 표시할까요?\n(행과 생성 수는 그대로 남아요)`)) return;
+    busy = true; count();
+    const total = rules.length + pkgs.length; let n = 0, fail = 0;
+    const tick = () => { n++; $('pFill').style.width = Math.round(n / total * 100) + '%'; $('pTxt').textContent = `반영 중… ${n}/${total}${fail ? ' · 실패 ' + fail : ''}`; };
+    try {
+      for (const r of rules) {
+        const j = await post({ action: 'agent', req: { op: 'addRule', 금지내용: r.금지내용, 이유: r.이유, 근거: r.근거, 심각도: r.심각도, 출처: '선생님 확인 (야간 점검 제안)', 상태: '활성' } });
+        r.st = j ? 'done' : 'err'; if (!j) fail++; tick();
+      }
+      let k = 0;
+      const worker = async () => { while (k < pkgs.length) { const x = pkgs[k++]; const j = await post({ action: 'setPkgState', id: x.id, state: '폐기' }); x.st = j ? 'done' : 'err'; if (!j) fail++; tick(); } };
+      await Promise.all([worker(), worker(), worker()]);
+    } catch (e) { alert(e.message); }
+    busy = false; draw();
+    $('pTxt').textContent = `끝났어요 · 반영 ${n - fail}개${fail ? ' · 실패 ' + fail + '개 (다시 누르면 실패한 것만 다시 해요)' : ''}`;
+    $('pFill').style.width = '100%';
+  };
+
+  load();
+})();
+</script>
+</body>
+</html>
