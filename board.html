@@ -163,7 +163,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const get = k => { try { return localStorage.getItem('pm_' + k) || ''; } catch (e) { return ''; } };
-  const URL_ = get('url');
+  const URL_ = String(get('url') || '').trim().split('#')[0].split('?')[0];   // 주소 뒤 ?·# 꼬리는 잘라 냄
   const KINDS = ['자료', '진행', '설계', '업무 흐름', '모음', '분석'];
   const KC = { '자료': 'var(--k-자료)', '진행': 'var(--k-진행)', '설계': 'var(--k-설계)', '업무 흐름': 'var(--k-업무)', '모음': 'var(--k-모음)', '분석': 'var(--k-분석)', '': 'var(--k-없음)' };
   let items = [], kind = '', pickOnly = false, shown = 36, known = null, tri = '';
@@ -199,6 +199,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
   async function load() {
     try {
       const j = await api('board', { limit: 200 });
+      if (!Array.isArray(j.items)) throw new Error('웹 앱이 현황판 요청을 알아듣지 못했어요. 대시보드 설정의 웹 앱 주소(…/exec)를 확인하거나 Apps Script를 새 버전으로 배포해 주세요');
       const prev = known; known = new Set(j.items.map(x => x.id));
       items = j.items.map(x => Object.assign(x, { kind: kindOf(x), fresh: prev && !prev.has(x.id) }));
       const s = j.state && j.state.settings || {};

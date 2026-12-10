@@ -139,7 +139,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const get = k => { try { return localStorage.getItem('pm_' + k) || ''; } catch (e) { return ''; } };
   const set = (k, v) => { try { localStorage.setItem('pm_' + k, v); } catch (e) {} };
-  const URL_ = get('url'), PASS = get('pass');
+  const URL_ = String(get('url') || '').trim().split('#')[0].split('?')[0], PASS = get('pass');   // 주소 뒤 ?·# 꼬리는 잘라 냄
   const toast = m => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); };
   let data = null, filt = '';
   const me = () => $('who').value;
